@@ -73,25 +73,29 @@ async function mapLimit<T, R>(
 	return results;
 }
 
-export class Addons extends Service {
+export class Addons extends Service.withDependencies({
+	hard: ["Data"],
+	soft: ["Github", "Steam"],
+}) {
 	override readonly name = "Addons";
+
 	private lastGmodRefresh = new Map<number, number>();
 	private gmodGames = new Map<number, MountedGame[]>();
 	private retryTimers = new Map<number, ReturnType<typeof setTimeout>>();
 	private workshopCache = new TTLCache<ResolvedMeta | null>(DAY);
 
 	override async init(): Promise<void> {
-		const data = this.container.getService("Data");
+		const data = this.getService("Data");
 		if (!data.addons) data.addons = {};
 	}
 
 	private githubClient(): GithubClient | undefined {
-		const github = this.container.getService("Github");
+		const github = this.tryService("Github");
 		return github?.octokit;
 	}
 
 	getAll(): ServerAddons[] {
-		const store = this.container.getService("Data").addons ?? {};
+		const store = this.getService("Data").addons ?? {};
 		const out: ServerAddons[] = [];
 		for (const game of Object.keys(store) as AddonGame[]) {
 			for (const entry of Object.values(store[game] ?? {})) out.push(entry);
@@ -100,7 +104,7 @@ export class Addons extends Service {
 	}
 
 	get(game: AddonGame, serverId: number): ServerAddons | undefined {
-		return this.container.getService("Data").addons?.[game]?.[serverId];
+		return this.getService("Data").addons?.[game]?.[serverId];
 	}
 
 	/**
@@ -113,7 +117,7 @@ export class Addons extends Service {
 		const entry = this.get("gmod", serverId);
 		if (!entry || JSON.stringify(entry.games) === JSON.stringify(games)) return;
 		entry.games = games;
-		this.container.getService("Data").save("addons");
+		this.getService("Data").save("addons");
 	}
 
 	/**
@@ -141,7 +145,7 @@ export class Addons extends Service {
 	}
 
 	private store(entry: ServerAddons) {
-		const data = this.container.getService("Data");
+		const data = this.getService("Data");
 		data.addons ??= {};
 		data.addons[entry.game] ??= {};
 		data.addons[entry.game]![entry.serverId] = { ...entry, shape: ADDONS_SHAPE };
@@ -392,7 +396,8 @@ export class Addons extends Service {
 		const cached = this.workshopCache.get(id);
 		if (cached !== undefined) return cached ?? undefined;
 
-		const steam = this.container.getService("Steam");
+		const steam = this.tryService("Steam");
+		if (!steam) return;
 		const details = (await steam.getPublishedFileDetails([id]))?.publishedfiledetails?.[0];
 		if (!details || details.result !== 1) {
 			this.workshopCache.set(id, null);

@@ -25,15 +25,16 @@ const attachmentToFile = (attachment: Discord.Attachment): Discord.AttachmentBui
 		description: attachment.description ?? undefined,
 	}).setSpoiler(attachment.spoiler);
 
-export class Starboard extends Service {
+export class Starboard extends Service.withDependencies({ hard: ["LocalDB", "DiscordBot"] }) {
 	override readonly name = "Starboard";
+
 	private pendingMessages = new Set<string>();
 	private localDB!: LocalDB;
 	private bot!: DiscordBot;
 
 	override async init(): Promise<void> {
-		this.localDB = this.container.getService("LocalDB");
-		this.bot = this.container.getService("DiscordBot");
+		this.localDB = this.getService("LocalDB");
+		this.bot = this.getService("DiscordBot");
 
 		this.bot.discord.on("interactionCreate", async interaction => {
 			if (!interaction.isButton()) return;

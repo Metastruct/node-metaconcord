@@ -37,8 +37,9 @@ export type BansStatus = {
 	count: number;
 };
 
-export class Bans extends Service {
+export class Bans extends Service.withoutDependencies {
 	override readonly name = "Bans";
+
 	private banCache: MetaBan[] = [];
 	private lastSuccess = 0;
 	private lastAttempt = 0;

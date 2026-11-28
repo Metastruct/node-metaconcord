@@ -47,6 +47,26 @@ export function AssertType<TKey extends PropertyKey, TValue>() {
 
 export type ValueOf<T> = T[keyof T];
 
+export function hasOwnKey<T extends object>(
+	obj: T,
+	key: PropertyKey,
+): key is keyof T {
+	return Object.hasOwn(obj, key);
+}
+
+export function valuesOf<T extends object>(obj: T): Array<T extends unknown ? T[keyof T] : never> {
+	return Object.values(obj);
+}
+
+type Entry<T> = {
+	// `Required<T>[K]` here instead of `T[K]` requires `exactOptionalPropertyTypes: true`.
+	[K in keyof T]-?: [K, T[K]];
+}[keyof T];
+
+export function entriesOf<T extends object>(obj: T): Entry<T>[] {
+	return Object.entries(obj) as Entry<T>[];
+}
+
 const LUA_ESCAPES: Record<string, string> = {
 	"\\": "\\\\",
 	'"': '\\"',

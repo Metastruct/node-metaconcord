@@ -96,10 +96,10 @@ export type ResoniteUser = {
 	};
 };
 
-export class Resonite extends Service {
+export class Resonite extends Service.withDependencies({ hard: ["Data"] }) {
 	override readonly name = "Resonite";
-	ResoniteUserCache: Record<string, ResoniteUser> = {};
 
+	ResoniteUserCache: Record<string, ResoniteUser> = {};
 	ResoniteToken!: string;
 	LastTokenTime!: number;
 	UserID = config.userID;
@@ -170,7 +170,7 @@ export class Resonite extends Service {
 	}
 
 	async GetOrFetchToken(): Promise<void> {
-		const data = this.container.getService("Data");
+		const data = this.getService("Data");
 		let lastToken = data.lastResoniteToken;
 		let lastTokenTime = data.lastResoniteTokenTime ?? Date.now();
 

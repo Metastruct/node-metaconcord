@@ -5,9 +5,8 @@ import { Service } from "../Service.ts";
 
 import config from "#config/apikeys.json" with { type: "json" };
 
-export class Gitlab extends Service {
+export class Gitlab extends Service.withoutDependencies {
 	override readonly name = "Gitlab";
-
 	api = new Gl({ token: config.gitlab });
 }
 

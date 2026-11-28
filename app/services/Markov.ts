@@ -235,13 +235,14 @@ export class MarkovChain extends MarkovChainBase {
 	}
 }
 
-export class Markov extends Service {
+export class Markov extends Service.withDependencies({ hard: ["LocalDB"] }) {
 	override readonly name = "Markov";
+
 	private _markov: MarkovChain | null = null;
 
 	private async getMarkov(): Promise<MarkovChain> {
 		if (!this._markov) {
-			const localDB = this.container.getService("LocalDB");
+			const localDB = this.getService("LocalDB");
 			this._markov = new MarkovChain(localDB.db);
 		}
 		return this._markov;

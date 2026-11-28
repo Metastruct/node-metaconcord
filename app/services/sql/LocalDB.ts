@@ -60,9 +60,9 @@ function getSQLiteKysely() {
 	return sqliteKysely;
 }
 
-
 export class LocalDB extends DBService<DB> {
 	override readonly name = "LocalDB";
+
 	#sqliteDatabase?: SQLite.Database;
 	#localDB?: Kysely<DB>;
 	#optimizeTimer?: ReturnType<typeof setInterval>;

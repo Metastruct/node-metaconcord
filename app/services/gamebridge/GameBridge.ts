@@ -37,8 +37,9 @@ export interface GameBridgeEvents {
 	githubPullRequest: [payload: GitHubPullRequestPayload];
 }
 
-export default class GameBridge extends Service {
+export default class GameBridge extends Service.withDependencies({ hard: ["WebApp"] }) {
 	override readonly name = "GameBridge";
+
 	webApp!: WebApp;
 	/** Each game keeps its own id space, starting at 1 -- ids are only unique within a game. */
 	servers: {
@@ -71,7 +72,7 @@ export default class GameBridge extends Service {
 	}
 
 	override async init() {
-		this.webApp = this.container.getService("WebApp");
+		this.webApp = this.getService("WebApp");
 		this.ready = true;
 	}
 

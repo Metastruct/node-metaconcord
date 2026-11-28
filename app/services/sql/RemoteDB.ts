@@ -22,6 +22,7 @@ function getPool() {
 
 export class RemoteDB extends DBService<never> {
 	override readonly name = "RemoteDB";
+
 	#pool?: Pool;
 
 	override async init(): Promise<void> {

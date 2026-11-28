@@ -12,7 +12,7 @@ const log = logger(import.meta);
 const dataPath = path.join(process.cwd(), "data");
 const toFilePath = (fieldName: string) => path.join(dataPath, `${fieldName}.json`);
 
-export class Data extends Service {
+export class Data extends Service.withoutDependencies {
 	override readonly name = "Data";
 
 	#initialized = false;

@@ -58,7 +58,7 @@ const accountsStore = new Map(
 	])
 );
 
-class FakeAccounts extends Service {
+class FakeAccounts extends Service.withoutDependencies {
 	override readonly name = "Accounts";
 	async get(id: number) {
 		return accountsStore.get(id);
@@ -78,7 +78,7 @@ const container = new Container({} as App, [
 	LocalDBProvider,
 	(container: Container) => new FakeRemoteDB(container),
 	WebAppProvider,
-	(container: Container) => new FakeAccounts(container) as Accounts,
+	(container: Container) => new FakeAccounts(container) as unknown as Accounts,
 	OIDCProvider,
 ]);
 

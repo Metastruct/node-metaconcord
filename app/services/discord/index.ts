@@ -28,7 +28,12 @@ export const EMBED_FIELD_LIMIT = 1024;
 let lastMessageId: string;
 const ImgurRegex = /https?:\/\/(?:i.)?imgur.com\/(\w+)(?:.mp4)?/g;
 
-export class DiscordBot extends Service {
+export class DiscordBot extends Service.withDependencies({
+	hard: ["Data", "GameBridge"],
+	// GameBridge is hard (init assigns this.bridge); the rest are only touched
+	// while handling messages, so the bot boots and runs without them.
+	soft: ["Motd", "Markov", "Github", "Gitlab", "Fluxer", "Bans", "Steam"],
+}) {
 	override readonly name = "DiscordBot";
 	bridge!: GameBridge;
 	readonly config = DiscordConfig;
@@ -63,8 +68,8 @@ export class DiscordBot extends Service {
 	}
 
 	override async init() {
-		this.data = this.container.getService("Data");
-		this.bridge = this.container.getService("GameBridge");
+		this.data = this.getService("Data");
+		this.bridge = this.getService("GameBridge");
 
 		this.discord.on("clientReady", async client => {
 			this.ready = true;
@@ -211,8 +216,8 @@ export class DiscordBot extends Service {
 
 		const content = msg.content;
 		// both optional: without them the bot just doesn't learn/generate
-		if (this.container.tryService("Motd")?.isValidMsg(content)) {
-			this.container.tryService("Markov")?.learn(msg.content);
+		if (this.tryService("Motd")?.isValidMsg(content)) {
+			this.tryService("Markov")?.learn(msg.content);
 		}
 	}
 
@@ -229,7 +234,7 @@ export class DiscordBot extends Service {
 		if (imgurUrls) {
 			for (const imageUrl of imgurUrls) {
 				const id = Array.from(imageUrl.matchAll(ImgurRegex), m => m[1])[0]; // wtf there has to be a better way
-				const info = await this.container.tryService("Motd")?.getImageInfo(id);
+				const info = await this.tryService("Motd")?.getImageInfo(id);
 				if (info?.has_sound) {
 					urls.push(imageUrl.replaceAll(/(?:i\.)?imgur\.com/g, "i.imgur.io"));
 				}

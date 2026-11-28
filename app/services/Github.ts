@@ -6,7 +6,7 @@ import { Service } from "../Service.ts";
 
 import config from "#config/github.json" with { type: "json" };
 
-export class Github extends Service {
+export class Github extends Service.withoutDependencies {
 	override readonly name = "Github";
 
 	octokit = new Octokit({

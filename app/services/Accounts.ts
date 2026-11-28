@@ -171,13 +171,17 @@ const toLink = (row: LinkRow): AccountLink => ({
 	linkedAt: row.linked_at.getTime(),
 });
 
-export class Accounts extends Service {
+export class Accounts extends Service.withDependencies({
+	hard: ["LocalDB", "RemoteDB"],
+	soft: ["Github", "DiscordMetadata"],
+}) {
 	override readonly name = "Accounts";
+
 	private remoteDB!: RemoteDB;
 	private cache = new Map<number, { account: AccountWithLinks; at: number }>();
 
 	override async init(): Promise<void> {
-		this.remoteDB = this.container.getService("RemoteDB");
+		this.remoteDB = this.getService("RemoteDB");
 		await this.remoteDB.query(`
 			CREATE TABLE IF NOT EXISTS accounts (
 				id BIGSERIAL PRIMARY KEY,
@@ -549,7 +553,7 @@ export class Accounts extends Service {
 
 	/** Lowercased logins per team, from the app installation. Throws when any listing fails. */
 	private async teamMembers(): Promise<Map<string, Set<string>>> {
-		const app = this.container.tryService("Github")?.octokit;
+		const app = this.tryService("Github")?.octokit;
 		if (!app) {
 			// no Github service: nothing is role-proven, everyone keeps their roles
 			log.warn("role sweep skipped: Github is not enabled");
@@ -571,8 +575,9 @@ export class Accounts extends Service {
 	private async pushLinkedRoles(account: AccountWithLinks): Promise<void> {
 		const discord = account.links.find(l => l.provider === "discord");
 		if (!discord) return;
-		await this.container
-			.getService("DiscordMetadata")
+		const metadata = this.tryService("DiscordMetadata");
+		if (!metadata) return;
+		await metadata
 			.update(discord.providerId)
 			.catch(error => log.warn(error, `linked roles push failed for account ${account.id}`));
 	}
@@ -616,7 +621,7 @@ export class Accounts extends Service {
 	 * the user's own token when the app is not allowed to.
 	 */
 	private async githubTeams(link: AccountLink, account: AccountWithLinks): Promise<string[]> {
-		const app = this.container.tryService("Github")?.octokit;
+		const app = this.tryService("Github")?.octokit;
 		if (!app) return []; // no Github service: no team-proven roles
 		const userToken = await this.freshGithubToken(account);
 		const user = userToken ? new Octokit({ auth: userToken.accessToken }) : undefined;
@@ -780,7 +785,7 @@ export class Accounts extends Service {
 	 * skipped, so this is safe to run on every start.
 	 */
 	private async migrateDiscordTokens(): Promise<void> {
-		const localDB = this.container.getService("LocalDB");
+		const localDB = this.getService("LocalDB");
 		const rows = await localDB.db.selectFrom("discord_tokens")
 			.select(["user_id", "steam_id"])
 			.execute();

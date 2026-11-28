@@ -42,15 +42,17 @@ const jwksIsValid = validateJwks(jwks);
  * state is stored in sqlite via SQL. Clients are declared in config/oidc.json,
  * no dynamic registration.
  */
-export class OIDC extends Service {
+
+export class OIDC extends Service.withDependencies({ hard: ["WebApp", "LocalDB", "Accounts"] }) {
 	override readonly name = "OIDC";
+
 	config = OIDCConfig;
 	provider!: Provider;
 
 	override async init(): Promise<void> {
-		const webApp = this.container.getService("WebApp");
-		const localDB = this.container.getService("LocalDB");
-		const accounts = this.container.getService("Accounts");
+		const webApp = this.getService("WebApp");
+		const localDB = this.getService("LocalDB");
+		const accounts = this.getService("Accounts");
 
 		if (!jwksIsValid) {
 			log.error("Invalid config: the provided jwks fails the schema validation. Falling back to development signing keys.");
@@ -340,7 +342,7 @@ export class OIDC extends Service {
 	}
 
 	override async start(): Promise<void> {
-		const webApp = this.container.getService("WebApp");
+		const webApp = this.getService("WebApp");
 		webApp.app.use(this.provider.callback());
 	}
 }

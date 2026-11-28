@@ -88,8 +88,9 @@ const filter = new Set([
 	"yet",
 ]);
 
-export class Motd extends Service {
+export class Motd extends Service.withDependencies({ hard: ["DiscordBot"] }) {
 	override readonly name = "Motd";
+
 	messages: string[] = [];
 	images: ImgurImage[] = [];
 	lastimages: ImgurImage[] = [];
@@ -102,7 +103,7 @@ export class Motd extends Service {
 		scheduleJob({ minute: 0, hour: 12, tz: "Etc/GMT-2" }, this.executeMessageJob.bind(this));
 	}
 	override async init() {
-		this.bot = this.container.getService("DiscordBot");
+		this.bot = this.getService("DiscordBot");
 	}
 
 	pushMessage(msg: string): void {

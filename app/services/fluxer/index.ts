@@ -264,7 +264,7 @@ export function fluxerSnapshotMentions(snapshot: FluxerMessageSnapshot): FluxerU
 	);
 }
 
-export class Fluxer extends Service {
+export class Fluxer extends Service.withDependencies({ hard: ["LocalDB", "DiscordBot"] }) {
 	override readonly name = "Fluxer";
 	private localDB!: LocalDB;
 	private discordBot!: DiscordBot;
@@ -294,8 +294,8 @@ export class Fluxer extends Service {
 	}
 
 	override async init() {
-		this.localDB = this.container.getService("LocalDB");
-		this.discordBot = this.container.getService("DiscordBot");
+		this.localDB = this.getService("LocalDB");
+		this.discordBot = this.getService("DiscordBot");
 		this.rest = new FluxerRest(config.apiBaseUrl, config.botToken);
 		await this.seedThreadLinks();
 		await this.syncImportantChannels();

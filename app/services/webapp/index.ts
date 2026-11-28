@@ -28,7 +28,12 @@ const PATH_IGNORE = [
 	"/dashboard/static",
 ];
 
-export class WebApp extends Service {
+export class WebApp extends Service.withDependencies({
+	hard: [],
+	// only read through the untyped container from the API modules; the
+	// endpoints 503 when one of them is missing
+	soft: ["LocalDB", "Accounts"],
+}) {
 	override readonly name = "WebApp";
 	config = config;
 	app = express();

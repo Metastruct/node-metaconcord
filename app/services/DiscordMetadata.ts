@@ -96,8 +96,9 @@ const METADATA_SCHEMA: MetadataRecord[] = [
 	},
 ];
 
-export class DiscordMetadata extends Service {
+export class DiscordMetadata extends Service.withDependencies({ hard: ["LocalDB", "RemoteDB", "DiscordBot", "Bans", "Accounts"] }) {
 	override readonly name = "DiscordMetadata";
+
 	private ARCOCache: Record<string, ApplicationRoleConnectionObject> = {};
 	private localDB!: LocalDB;
 	private remoteDB!: RemoteDB;
@@ -110,11 +111,11 @@ export class DiscordMetadata extends Service {
 	}
 
 	override async init() {
-		this.localDB = this.container.getService("LocalDB");
-		this.remoteDB = this.container.getService("RemoteDB");
-		this.bot = this.container.getService("DiscordBot");
-		this.bans = this.container.getService("Bans");
-		this.accounts = this.container.getService("Accounts");
+		this.localDB = this.getService("LocalDB");
+		this.remoteDB = this.getService("RemoteDB");
+		this.bot = this.getService("DiscordBot");
+		this.bans = this.getService("Bans");
+		this.accounts = this.getService("Accounts");
 		this.registerSchema().catch(error =>
 			log.error(error, "linked roles metadata registration failed")
 		);

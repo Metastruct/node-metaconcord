@@ -1,4 +1,5 @@
-import type { Service } from "../Service.ts";
+import { hasOwnKey, valuesOf } from "#utils";
+import type { Dependencies, Service } from "../Service.ts";
 import AccountsProvider, { type Accounts } from "./Accounts.ts";
 import AddonsProvider, { type Addons } from "./addons/index.ts";
 import BanProvider, { type Bans } from "./Bans.ts";
@@ -20,47 +21,41 @@ import SteamProvider, { type Steam } from "./Steam.ts";
 import type { ServiceName, ServiceProvider } from "./types.ts";
 import WebAppProvider, { type WebApp } from "./webapp/index.ts";
 
-
-/** A provider tagged with the service name it constructs (factories are anonymous). */
-type Entry = { name: string; provider: ServiceProvider };
-const svc = (name: string, provider: ServiceProvider): Entry => ({ name, provider });
-
 /**
  * Service groups, ordered so every service comes after its hard requirements.
  * A run enables a subset of these (see selectServices) and production uses all.
  */
-export const SERVICE_GROUPS = {
-	infra: [
-		svc("LocalDB", LocalDBProvider),
-		svc("RemoteDB", RemoteDBProvider),
-		svc("Data", DataProvider),
-		svc("Bans", BanProvider),
-	],
-	web: [
-		svc("WebApp", WebAppProvider),
-		svc("Accounts", AccountsProvider),
-		svc("OIDC", OIDCProvider),
-	],
-	integrations: [
-		svc("GameBridge", GameBridgeProvider),
-		svc("Github", GithubProvider),
-		svc("Gitlab", GitlabProvider),
-		svc("Steam", SteamProvider),
-		svc("Resonite", ResoniteProvider),
-		svc("Addons", AddonsProvider),
-		svc("DiscordBot", DiscordBotProvider),
-		// Depend on DiscordBot
-		svc("Fluxer", FluxerProvider),
-		svc("Markov", MarkovProvider),
-		svc("Motd", MotdProvider),
-		svc("Starboard", StarboardProvider),
-		svc("DiscordMetadata", DiscordMetadataProvider),
-	],
-} as const;
+const SERVICE_GROUPS = {
+	infra: {
+		LocalDB: LocalDBProvider,
+		RemoteDB: RemoteDBProvider,
+		Data: DataProvider,
+		Bans: BanProvider,
+	},
+	web: {
+		WebApp: WebAppProvider,
+		Accounts: AccountsProvider,
+		OIDC: OIDCProvider,
+	},
+	integrations: {
+		GameBridge: GameBridgeProvider,
+		Github: GithubProvider,
+		Gitlab: GitlabProvider,
+		Steam: SteamProvider,
+		Resonite: ResoniteProvider,
+		Addons: AddonsProvider,
+		DiscordBot: DiscordBotProvider,
+		Fluxer: FluxerProvider,
+		Markov: MarkovProvider,
+		Motd: MotdProvider,
+		Starboard: StarboardProvider,
+		DiscordMetadata: DiscordMetadataProvider,
+	},
+} as const satisfies Record<string, Record<string, ServiceProvider>>;
 
 export type ServiceGroup = keyof typeof SERVICE_GROUPS;
 
-const ALL: Entry[] = Object.values(SERVICE_GROUPS).flat();
+const ALL: ReadonlyMap<string, ServiceProvider> = new Map(Object.values(SERVICE_GROUPS).flatMap(e => Object.entries(e)));
 
 /**
  * Picks providers from a comma separated list of group names and/or service
@@ -68,24 +63,38 @@ const ALL: Entry[] = Object.values(SERVICE_GROUPS).flat();
  * means everything (production).
  */
 export const selectServices = (spec: string | undefined): ServiceProvider[] => {
-	if (!spec) return ALL.map(entry => entry.provider);
-	const wanted = new Set<string>();
-	for (const raw of spec.split(",")) {
-		const part = raw.trim();
-		if (!part || part === "none") continue;
-		if (part in SERVICE_GROUPS) {
-			for (const entry of SERVICE_GROUPS[part as ServiceGroup]) wanted.add(entry.name);
+	if (!spec) return ALL.values().toArray();
+
+	const queried = new Set<string>(
+		spec
+			.split(",")
+			.map(s => s.trim())
+			.filter(s => s && s !== "none")
+	);
+
+	const resolved = new Set<ServiceProvider>();
+	const unmatched = new Set<string>();
+
+	for (const query of queried) {
+		if (hasOwnKey(SERVICE_GROUPS, query)) {
+			for (const entry of valuesOf(SERVICE_GROUPS[query]))
+				resolved.add(entry);
 		} else {
-			wanted.add(part);
+			const serviceProvider = ALL.get(query);
+			if (serviceProvider)
+				resolved.add(serviceProvider);
+			else
+				unmatched.add(query);
 		}
 	}
-	const unknown = [...wanted].filter(name => ALL.every(entry => entry.name !== name));
-	if (unknown.length > 0)
-		throw new Error(`unknown services in METACONCORD_SERVICES: ${unknown.join(", ")}`);
-	return ALL.filter(entry => wanted.has(entry.name)).map(entry => entry.provider);
+
+	if (unmatched.size > 0)
+		throw new Error(`unknown services in METACONCORD_SERVICES: ${Array.from(unmatched).join(", ")}`);
+
+	return Array.from(resolved);
 };
 
-type DefineServiceMap<T extends Record<ServiceName, Service>
+type DefineServiceMap<T extends Record<ServiceName, Service<Dependencies>>
 	& Record<Exclude<keyof T, ServiceName>, never>> = T;
 
 export type ServiceMap = DefineServiceMap<{
