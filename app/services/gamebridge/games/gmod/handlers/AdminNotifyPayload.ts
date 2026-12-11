@@ -68,7 +68,7 @@ export default class AdminNotifyPayload extends Payload {
 			server.discord.config.channels.reports
 		) as Discord.TextChannel;
 		if (!reportsChannel) return;
-		const steam = server.bridge.container.getService("Steam");
+		const steam = server.bridge.tryOrFailService("Steam");
 
 		const kickFilter = (btn: Discord.MessageComponentInteraction) =>
 			btn.customId.endsWith("_REPORT_KICK");
@@ -136,7 +136,7 @@ export default class AdminNotifyPayload extends Payload {
 			const steamId64 = ctx.customId.replace("_REPORT_RESOLVE", "");
 			const thread = ctx.message.thread;
 			const threadChannelId = thread?.id;
-			const data = server.bridge.container.getService("Data");
+			const data = server.bridge.getService("Data");
 			if (data?.reportThreads && data.reportThreads[steamId64]) {
 				const idx = data.reportThreads[steamId64].findIndex(
 					t => t.channelId === threadChannelId
@@ -210,7 +210,7 @@ export default class AdminNotifyPayload extends Payload {
 		const reportedSteamId64 = reported.steamId.startsWith("STEAM")
 			? new SteamID(reported.steamId).getSteamID64()
 			: reported.steamId;
-		const steam = bridge.container.getService("Steam");
+		const steam = bridge.tryOrFailService("Steam");
 		const avatar = await steam.getUserAvatar(steamId64);
 		const reportedAvatar = await steam.getUserAvatar(reportedSteamId64);
 		const selfReport = player.steamId === reported.steamId;
@@ -235,7 +235,7 @@ export default class AdminNotifyPayload extends Payload {
 			.setColor(0xC4_AF_21);
 
 		if (reportedSteamId64 !== "BOT") {
-			const remoteDB = bridge.container.getService("RemoteDB");
+			const remoteDB = bridge.tryOrFailService("RemoteDB");
 			if (!this.reportCache[reportedSteamId64]) {
 				const res = await remoteDB.query(
 					`SELECT report_amount FROM playerstats WHERE accountid = ${

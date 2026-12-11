@@ -106,7 +106,7 @@ export const resolveProfiles = async (
 	webApp: WebApp,
 	entries: BanEntry[]
 ): Promise<Record<string, Profile>> => {
-	const steam = webApp.container.tryService("Steam");
+	const steam = webApp.tryService("Steam");
 	if (!steam) return {};
 	const summaries = await steam.getUserSummariesBulk(profileIds(entries)).catch(() => ({}));
 	const profiles: Record<string, Profile> = {};
@@ -232,7 +232,7 @@ export default function bansAPI(webApp: WebApp): void {
 	const json = express.json({ limit: "8kb" });
 
 	webApp.app.get("/bans", async (_, res) => {
-		const bans = webApp.container.getService("Bans");
+		const bans = webApp.tryOrFailService("Bans");
 		const list = await bans.getBanList();
 		const status = bans.getStatus();
 
@@ -254,7 +254,7 @@ export default function bansAPI(webApp: WebApp): void {
 	/** Whether a ban can be issued at all right now, and what gamemodes exist. */
 	webApp.app.get("/bans/meta", (req, res) => {
 		if (!requireTeam(req, res)) return;
-		const server = pickGmodServer(webApp.container.getService("GameBridge"));
+		const server = pickGmodServer(webApp.tryOrFailService("GameBridge"));
 		res.set("Cache-Control", "private, no-store");
 		res.json({
 			serverConnected: !!server,
@@ -279,9 +279,9 @@ export default function bansAPI(webApp: WebApp): void {
 		}
 
 		const id64 = sid.getSteamID64();
-		const steam = webApp.container.tryService("Steam");
+		const steam = webApp.tryService("Steam");
 		const summary = await steam?.getUserSummaries(id64).catch(() => undefined);
-		const existing = await webApp.container.getService("Bans").getBan(id64);
+		const existing = await webApp.tryOrFailService("Bans").getBan(id64);
 
 		res.set("Cache-Control", "private, no-store");
 		res.json({
@@ -297,7 +297,7 @@ export default function bansAPI(webApp: WebApp): void {
 		const session = await requireTeam(req, res);
 		if (!session) return;
 
-		const server = pickGmodServer(webApp.container.getService("GameBridge"));
+		const server = pickGmodServer(webApp.tryOrFailService("GameBridge"));
 
 		// validated before the connectivity check so a bad field reports itself rather
 		// than hiding behind "no game server", the gamemode check just relaxes when
@@ -308,7 +308,7 @@ export default function bansAPI(webApp: WebApp): void {
 			return;
 		}
 
-		const bans = webApp.container.getService("Bans");
+		const bans = webApp.tryOrFailService("Bans");
 		const existing = await bans.getBan(input.steamId64);
 		if (existing?.b && !input.override) {
 			res.status(409).json({
@@ -325,8 +325,8 @@ export default function bansAPI(webApp: WebApp): void {
 
 		// banni stores the nick at ban time; the website always takes it from Steam so a
 		// moderator cannot mislabel the record
-		const summary = await webApp.container
-			.getService("Steam")
+		const summary = await webApp
+			.tryOrFailService("Steam")
 			.getUserSummaries(input.steamId64)
 			.catch(() => undefined);
 		const nick = clean(summary?.personaname, NICK_MAX) || "???";
@@ -400,7 +400,7 @@ export default function bansAPI(webApp: WebApp): void {
 			return;
 		}
 
-		const bans = webApp.container.getService("Bans");
+		const bans = webApp.tryOrFailService("Bans");
 		const existing = await bans.getBan(sid.getSteamID64());
 		if (!existing) {
 			res.status(404).json({ error: "that player has never been banned" });
@@ -411,7 +411,7 @@ export default function bansAPI(webApp: WebApp): void {
 			return;
 		}
 
-		const server = pickGmodServer(webApp.container.getService("GameBridge"));
+		const server = pickGmodServer(webApp.tryOrFailService("GameBridge"));
 		if (!server) {
 			res.status(503).json({ error: "no game server is connected right now" });
 			return;
@@ -455,7 +455,7 @@ const respondWithFresh = async (
 	steamId64: string,
 	fallback: () => BanEntry
 ): Promise<void> => {
-	const bans = webApp.container.getService("Bans");
+	const bans = webApp.tryOrFailService("Bans");
 	await bans.updateCache(true);
 	const fresh = await bans.getBan(steamId64);
 	const ban = fresh ? toEntry(fresh) : fallback();

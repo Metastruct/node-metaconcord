@@ -217,7 +217,7 @@ export default function historyAPI(webApp: WebApp): void {
 	const json = express.json({ limit: "64kb" });
 
 	webApp.app.get("/history", async (_, res) => {
-		const github = webApp.container.tryService("Github");
+		const github = webApp.tryService("Github");
 		if (!github) {
 			res.status(503).json({ error: "github not enabled on this instance" });
 			return;

@@ -123,7 +123,7 @@ export default class StatusPayload extends Payload {
 			config: { port, url },
 		} = bridge.webApp;
 		const statusApiUri = `http://0.0.0.0:${port}/server-status/${server.config.id}/${Date.now()}`;
-		const Steam = bridge.container.getService("Steam");
+		const Steam = bridge.tryOrFailService("Steam");
 
 		const updateStatus = async () => {
 			const current_countdown = countdown;

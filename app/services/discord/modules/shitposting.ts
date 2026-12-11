@@ -148,10 +148,10 @@ const lastReactedMessages = new Set<string>();
 const lastReactedUsers = new Set<string>();
 
 export default async function ShitpostLoader(bot: DiscordBot) {
-	const data = bot.container.getService("Data");
-	const mk = bot.container.getService("Markov");
-	const localDB = bot.container.getService("LocalDB");
-	const motd = bot.container.getService("Motd");
+	const data = bot.tryOrFailService("Data");
+	const mk = bot.tryOrFailService("Markov");
+	const localDB = bot.tryOrFailService("LocalDB");
+	const motd = bot.tryOrFailService("Motd");
 	const now = Date.now();
 	let lastActivityChange = now;
 	let lastSetActivity: Discord.ActivitiesOptions | undefined;

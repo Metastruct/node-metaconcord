@@ -27,7 +27,7 @@ export default class BanAppealPayload extends Payload {
 		);
 		if (!notificationsChannel) return;
 
-		const steam = bridge.container.getService("Steam");
+		const steam = bridge.tryOrFailService("Steam");
 		let bannerName = "";
 		let avatar = "";
 		try {

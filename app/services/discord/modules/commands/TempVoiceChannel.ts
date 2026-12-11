@@ -29,7 +29,7 @@ export const SlashVoiceCommand: SlashCommand = {
 	},
 
 	async execute(ctx, bot) {
-		const data = bot.container.getService("Data");
+		const data = bot.getService("Data");
 
 		const existing = data.tempVoiceChannels[ctx.user.id];
 		if (existing) {

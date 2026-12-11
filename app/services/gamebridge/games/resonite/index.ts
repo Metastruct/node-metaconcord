@@ -313,7 +313,7 @@ function createConnection(bridge: GameBridge): ResoniteConnection {
 }
 
 export function attachResonite(bridge: GameBridge): void {
-	const resonite = bridge.container.getService("Resonite");
+	const resonite = bridge.tryOrFailService("Resonite");
 
 	const con = new signalR.HubConnectionBuilder()
 		.withUrl("https://api.resonite.com/hub", {

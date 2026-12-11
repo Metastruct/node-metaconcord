@@ -73,7 +73,7 @@ export const SlashUnBanCommand: SlashCommand = {
 	},
 
 	async autocomplete(ctx, bot) {
-		const banService = bot.container.getService("Bans");
+		const banService = bot.tryOrFailService("Bans");
 		const list = await banService.getBanList();
 		await ctx.respond(
 			list

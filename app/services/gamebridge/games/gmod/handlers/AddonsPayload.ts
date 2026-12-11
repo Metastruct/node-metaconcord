@@ -8,7 +8,7 @@ export default class AddonsPayload extends Payload {
 
 	static override async handle(payload: AddonsRequest, server: GmodConnection): Promise<void> {
 		super.handle(payload, server);
-		const addons = server.bridge.container.getService("Addons");
+		const addons = server.bridge.tryOrFailService("Addons");
 
 		if (payload.data.games) await addons.setGmodGames(server.config.id, payload.data.games);
 		if (payload.data.repos) await addons.refreshGmodRepos(server, payload.data.repos);

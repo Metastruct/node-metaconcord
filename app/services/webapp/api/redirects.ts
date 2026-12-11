@@ -23,7 +23,7 @@ export default function redirects(webApp: WebApp): void {
 	// steam://connect redirect for a gmod server, by website label (eu1, us1...)
 	webApp.app.get("/join/:label{/:pwd}", async (req, res) => {
 		const label = req.params.label.toLowerCase();
-		const bridge = webApp.container.getService("GameBridge");
+		const bridge = webApp.tryOrFailService("GameBridge");
 		const server = bridge.servers.gmod.find(
 			s => s?.config.label?.toLowerCase() === label || s?.config.name?.toLowerCase() === label
 		);

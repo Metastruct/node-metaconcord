@@ -9,13 +9,13 @@ let ruleCacheLoaded = false;
 
 const ensureRuleCacheLoaded = (bot: DiscordBot) => {
 	if (ruleCacheLoaded) return;
-	const data = bot.container.getService("Data");
+	const data = bot.getService("Data");
 	ruleCache = data.rules ?? [];
 	ruleCacheLoaded = true;
 };
 
 const refreshRules = async (ctx: Discord.ChatInputCommandInteraction, bot: DiscordBot) => {
-	const data = bot.container.getService("Data");
+	const data = bot.getService("Data");
 	if (ruleCache.length === 0) {
 		await ctx.reply(EphemeralResponse("Something went wrong with saving the rules"));
 		return;

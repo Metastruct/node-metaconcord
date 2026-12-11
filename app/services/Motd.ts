@@ -103,7 +103,7 @@ export class Motd extends Service.withDependencies({ hard: ["DiscordBot"] }) {
 		scheduleJob({ minute: 0, hour: 12, tz: "Etc/GMT-2" }, this.executeMessageJob.bind(this));
 	}
 	override async init() {
-		this.bot = this.getService("DiscordBot");
+		this.bot = this.queryService("DiscordBot");
 	}
 
 	pushMessage(msg: string): void {

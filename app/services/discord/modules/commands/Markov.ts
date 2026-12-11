@@ -71,8 +71,8 @@ export const SlashMarkovCommand: SlashCommand = {
 		let res: string | undefined;
 		switch (cmd) {
 			case "generate":
-				res = await bot.container
-					.getService("Markov")
+				res = await bot
+					.tryOrFailService("Markov")
 					.generate({
 						sentence: ctx.options.getString("sentence") ?? undefined,
 						depth: ctx.options.getInteger("insanity") ?? undefined,
@@ -82,8 +82,8 @@ export const SlashMarkovCommand: SlashCommand = {
 				break;
 			case "similar":
 				res =
-					(await bot.container
-						.getService("Markov")
+					(await bot
+						.tryOrFailService("Markov")
 						.findClosestWord(
 							ctx.options.getString("word", true),
 							ctx.options.getInteger("distance") ?? 1

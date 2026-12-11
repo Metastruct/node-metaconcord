@@ -28,7 +28,7 @@ export default class UnbanPayload extends Payload {
 		);
 		if (!notificationsChannel) return;
 
-		const steam = bridge.container.getService("Steam");
+		const steam = bridge.tryOrFailService("Steam");
 		let steamId64 = "";
 		let bannerName = "";
 		let avatar = "";

@@ -32,7 +32,7 @@ export class WebApp extends Service.withDependencies({
 	hard: [],
 	// only read through the untyped container from the API modules; the
 	// endpoints 503 when one of them is missing
-	soft: ["LocalDB", "Accounts"],
+	soft: ["LocalDB", "Accounts", "Steam", "Github", "DiscordBot", "GameBridge", "DiscordMetadata"],
 }) {
 	override readonly name = "WebApp";
 	config = config;

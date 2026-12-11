@@ -68,14 +68,14 @@ export default function steamAuth(webApp: WebApp): void {
 		}
 
 		// cosmetic only, the login still succeeds when the profile lookup fails
-		const summary = await webApp.container
-			.getService("Steam")
+		const summary = await webApp
+			.tryOrFailService("Steam")
 			.getUserSummaries(steamId64)
 			.catch(() => undefined);
 
 		try {
-			const account = await webApp.container
-				.getService("Accounts")
+			const account = await webApp
+				.tryOrFailService("Accounts")
 				.loginOrLink(getSessionAccountId(req), {
 					provider: "steam",
 					providerId: steamId64,

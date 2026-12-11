@@ -108,7 +108,7 @@ async function upcoming(guild: Discord.Guild): Promise<UpcomingEvent[]> {
 /** Upcoming scheduled events of the Discord guild, recurring ones expanded. */
 export default function discordEventsAPI(webApp: WebApp): void {
 	webApp.app.get("/discord/guild/events", async (req, res) => {
-		const guild = webApp.container.getService("DiscordBot").getGuild();
+		const guild = webApp.tryOrFailService("DiscordBot").getGuild();
 		if (!guild) {
 			res.status(503).json({ error: "bot is not in the guild" });
 			return;

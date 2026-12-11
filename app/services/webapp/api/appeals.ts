@@ -151,7 +151,7 @@ const wasManuallyArchived = async (thread: Discord.ThreadChannel): Promise<boole
 
 export default function appealsAPI(webApp: WebApp): void {
 	// both are soft: endpoints below 503 when either is missing (see requireServices)
-	const localDB = webApp.container.tryService("LocalDB");
+	const localDB = webApp.tryService("LocalDB");
 	const db = () => {
 		const database = localDB?.db;
 		if (!database) throw new ServiceNotEnabledError("LocalDB");
@@ -239,7 +239,7 @@ export default function appealsAPI(webApp: WebApp): void {
 	const fetchThread = async (
 		row: AppealRow
 	): Promise<Discord.ThreadChannel | "gone" | undefined> => {
-		const bot = webApp.container.tryService("DiscordBot");
+		const bot = webApp.tryService("DiscordBot");
 		if (!bot) return undefined;
 		const guild = bot.getGuild();
 		if (!guild) return undefined;
@@ -258,7 +258,7 @@ export default function appealsAPI(webApp: WebApp): void {
 		const session = await requireSteam(req, res);
 		if (!session) return;
 
-		const bans = webApp.container.getService("Bans");
+		const bans = webApp.tryOrFailService("Bans");
 		if (bans.getStatus().updatedAt === 0) {
 			res.status(502).json({ error: "the ban list is unavailable right now" });
 			return;
@@ -313,7 +313,7 @@ export default function appealsAPI(webApp: WebApp): void {
 			return;
 		}
 
-		const bans = webApp.container.getService("Bans");
+		const bans = webApp.tryOrFailService("Bans");
 		const ban = await bans.getBan(session.steamId64);
 		if (!ban || !isActive(ban)) {
 			res.status(409).json({ error: "you are not banned" });
@@ -336,7 +336,7 @@ export default function appealsAPI(webApp: WebApp): void {
 			return;
 		}
 
-		const bot = webApp.container.getService("DiscordBot");
+		const bot = webApp.tryOrFailService("DiscordBot");
 		const channel = bot.getTextChannel(bot.config.channels.appeals);
 		if (!channel) {
 			res.status(503).json({ error: "appeals are unavailable right now" });
@@ -395,8 +395,8 @@ export default function appealsAPI(webApp: WebApp): void {
 				content: `**${name}**: ${message}`,
 				allowedMentions: { parse: [] },
 			});
-			const discordId = await webApp.container
-				.getService("DiscordMetadata")
+			const discordId = await webApp
+				.tryOrFailService("DiscordMetadata")
 				.discordIDfromSteam64(session.steamId64)
 				.catch(() => undefined);
 			if (discordId) {
@@ -484,7 +484,7 @@ export default function appealsAPI(webApp: WebApp): void {
 			return;
 		}
 
-		const botId = webApp.container.getService("DiscordBot").discord.user?.id;
+		const botId = webApp.tryOrFailService("DiscordBot").discord.user?.id;
 		const fetched = await thread.messages.fetch({ limit: 100 }).catch(() => undefined);
 		if (!fetched) {
 			res.status(503).json({ error: "Discord is unavailable right now" });
@@ -561,7 +561,7 @@ export default function appealsAPI(webApp: WebApp): void {
 
 	// WebApp is constructed before DiscordBot (see services/index.ts), so the service can
 	// only be looked up lazily, never while this module registers
-	const bot = () => webApp.container.getService("DiscordBot");
+	const bot = () => webApp.tryOrFailService("DiscordBot");
 
 	const isDeveloper = async (userId: string): Promise<boolean> => {
 		const member = await bot().getGuildMember(userId);
@@ -636,8 +636,8 @@ export default function appealsAPI(webApp: WebApp): void {
 	 * as long as the ban is still active; a lifted or expired ban just closes it as moot.
 	 */
 	const refuseIfUnresolved = async (row: AppealRow): Promise<void> => {
-		const ban = await webApp.container
-			.getService("Bans")
+		const ban = await webApp
+			.tryOrFailService("Bans")
 			.getBan(row.steam_id64)
 			.catch(() => undefined);
 		const refused = !!ban && isActive(ban);
@@ -653,7 +653,7 @@ export default function appealsAPI(webApp: WebApp): void {
 	// deferred so the listeners attach once the container holds every service;
 	// skipped entirely when Discord isn't enabled on this instance
 	setImmediate(() => {
-		if (!webApp.container.has("DiscordBot")) return;
+		if (!webApp.tryService("DiscordBot")) return;
 		bot().discord.on("threadDelete", async thread => {
 			if (thread.parentId !== bot().config.channels.appeals) return;
 			const row = await openAppealByThread(thread.id);
@@ -717,10 +717,10 @@ export default function appealsAPI(webApp: WebApp): void {
 				return;
 			}
 
-			const bans = webApp.container.getService("Bans");
+			const bans = webApp.tryOrFailService("Bans");
 			const ban = await bans.getBan(steamId64);
 			if (ban && isActive(ban)) {
-				const server = pickGmodServer(webApp.container.getService("GameBridge"));
+				const server = pickGmodServer(webApp.tryOrFailService("GameBridge"));
 				if (!server) {
 					await thread?.send({
 						content: `${interaction.user}, could not unban: no game server is connected right now.`,

@@ -82,8 +82,8 @@ export default class ChatPayload extends Payload {
 
 		const linkCode = matchLinkCode(content);
 		if (linkCode) {
-			const avatar = await bridge.container
-				.getService("Steam")
+			const avatar = await bridge
+				.tryOrFailService("Steam")
 				.getUserAvatar(player.steamId64);
 			const result = await redeemLinkFromChat(
 				bridge,
@@ -107,7 +107,7 @@ export default class ChatPayload extends Payload {
 		const guild = discord.guilds.cache.get(discord.config.bot.primaryGuildId);
 		if (!guild) return;
 
-		const avatar = await bridge.container.getService("Steam").getUserAvatar(player.steamId64);
+		const avatar = await bridge.tryOrFailService("Steam").getUserAvatar(player.steamId64);
 
 		const matches = content.matchAll(/@(\S*)/g);
 
@@ -124,9 +124,9 @@ export default class ChatPayload extends Payload {
 
 		content = content.slice(0, 2000);
 
-		const motd = bridge.container.getService("Motd");
+		const motd = bridge.tryOrFailService("Motd");
 		motd.pushMessage(content);
-		await bridge.container.getService("Markov").learn(content);
+		await bridge.tryOrFailService("Markov").learn(content);
 
 		// 9312 = ①, 9313 = ②, and so on until 20
 		const serverId = `#${server.config.id}`; // String.fromCodePoint(9311 + +(server.config.id ?? 0));

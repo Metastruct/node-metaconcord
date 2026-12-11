@@ -9,8 +9,8 @@ export default function StarboardLoader(bot: DiscordBot): void {
 				return;
 			}
 		}
-		await bot.container
-			.getService("Starboard")
+		await bot
+			.tryOrFailService("Starboard")
 			.handleReactionAdded(reaction);
 	});
 }

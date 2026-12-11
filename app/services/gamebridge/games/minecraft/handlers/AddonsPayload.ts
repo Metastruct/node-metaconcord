@@ -8,7 +8,7 @@ export default class AddonsPayload extends Payload {
 
 	static override async handle(payload: AddonsRequest, server: MinecraftConnection): Promise<void> {
 		super.handle(payload, server);
-		const addons = server.bridge.container.getService("Addons");
+		const addons = server.bridge.tryOrFailService("Addons");
 		await addons.setModList(server, payload.data.mods);
 	}
 }

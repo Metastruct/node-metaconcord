@@ -56,7 +56,7 @@ export default class VoteKickPayload extends Payload {
 
 		const { offender, reporter, reason, result } = payload.data;
 		const { bridge, discord } = server;
-		const steam = bridge.container.getService("Steam");
+		const steam = bridge.tryOrFailService("Steam");
 
 		if (!discord.ready) return;
 
@@ -129,7 +129,7 @@ export default class VoteKickPayload extends Payload {
 			.setColor(0xC4_AF_21);
 
 		if (offenderSteamId64 !== "BOT") {
-			const remoteDB = bridge.container.getService("RemoteDB");
+			const remoteDB = bridge.tryOrFailService("RemoteDB");
 			const votekickCount = await this.incrementVotekickCount(offenderSteamId64, remoteDB);
 			if (votekickCount > 0) {
 				embed.addFields(f("Total Votekick Amount", votekickCount.toString()));

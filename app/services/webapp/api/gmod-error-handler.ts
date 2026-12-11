@@ -137,7 +137,7 @@ export default async function gmodErrorHandlerAPI(webApp: WebApp): Promise<void>
 		res.status(204);
 		res.end();
 
-		const gameBridge = webApp.container.getService("GameBridge");
+		const gameBridge = webApp.tryOrFailService("GameBridge");
 		const server = servers.find(srv => {
 			const ips = srv.ip ? (Array.isArray(srv.ip) ? srv.ip : [srv.ip]) : [];
 			return ips.includes(ip);

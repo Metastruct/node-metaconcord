@@ -21,8 +21,8 @@ export const redeemLinkFromChat = async (
 	name: string,
 	avatar?: string
 ): Promise<{ ok: boolean; message: string }> => {
-	const result = await bridge.container
-		.getService("Accounts")
+	const result = await bridge
+		.tryOrFailService("Accounts")
 		.redeemLinkCode(code, provider, providerId, name, avatar);
 	if ("error" in result)
 		return { ok: false, message: `[Metaconcord] Link failed: ${result.error}.` };

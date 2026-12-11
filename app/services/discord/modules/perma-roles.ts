@@ -13,7 +13,7 @@ function isEmpty(obj: { [roleId: string]: { adderId: string; timeStamp: number }
 }
 
 export default async function PermaRolesLoader(bot: DiscordBot): Promise<void> {
-	const data = bot.container.getService("Data");
+	const data = bot.getService("Data");
 	const permaRoles = data.permaRoles;
 	const permaPrefix = "#";
 
@@ -31,7 +31,7 @@ export default async function PermaRolesLoader(bot: DiscordBot): Promise<void> {
 		if (addedPermaRoles.size === 0 && removedPermaRoles.size === 0) return;
 
 		// update discord metadata
-		bot.container.getService("DiscordMetadata").update(updated.user.id);
+		bot.tryOrFailService("DiscordMetadata").update(updated.user.id);
 
 		const auditLogs = await updated.guild.fetchAuditLogs({
 			type: Discord.AuditLogEvent.MemberRoleUpdate,

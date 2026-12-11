@@ -6,7 +6,7 @@ export const SlashFluxerLinkCommand: SlashCommand = {
 		description: "Link your Discord and Fluxer accounts for bridge mentions",
 	},
 	async execute(interaction, bot) {
-		const fluxer = bot.container.tryService("Fluxer");
+		const fluxer = bot.tryService("Fluxer");
 		if (!fluxer) {
 			await interaction.reply(EphemeralResponse("fluxer is not enabled on this instance"));
 			return;

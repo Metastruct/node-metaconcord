@@ -91,7 +91,7 @@ function basePlayer(player: Player): ServerPlayer {
 
 export default async function serversAPI(webApp: WebApp): Promise<void> {
 	webApp.app.get("/servers", async (_, res) => {
-		const bridge = webApp.container.getService("GameBridge");
+		const bridge = webApp.tryOrFailService("GameBridge");
 		const baseUrl = webApp.config.url;
 		const games: GameEntry[] = [];
 

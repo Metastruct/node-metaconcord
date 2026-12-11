@@ -1,7 +1,7 @@
 import type { DiscordBot } from "../index.ts";
 
 export default async function TempVoiceChannelsLoader(bot: DiscordBot): Promise<void> {
-	const data = bot.container.getService("Data");
+	const data = bot.getService("Data");
 	const channels = data.tempVoiceChannels;
 
 	bot.discord.on("voiceStateUpdate", async oldState => {

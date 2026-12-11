@@ -103,8 +103,8 @@ const avatarUrl = (user: Discord.APIUser): string | undefined =>
 		: undefined;
 
 export default async function discordOAuth(webApp: WebApp): Promise<void> {
-	const sql = webApp.container.getService("LocalDB");
-	const metadata = () => webApp.container.getService("DiscordMetadata");
+	const sql = webApp.tryOrFailService("LocalDB");
+	const metadata = () => webApp.tryOrFailService("DiscordMetadata");
 	const secretLimiter = rateLimit({ keyGenerator: rateLimitKeyGenerator });
 
 	const getAuthorizationData = async (tokens: AccessTokenResponse): Promise<CurrentAuthorizationInformation | undefined> => {
@@ -272,8 +272,8 @@ export default async function discordOAuth(webApp: WebApp): Promise<void> {
 			})();
 			let account;
 			try {
-				account = await webApp.container
-					.getService("Accounts")
+				account = await webApp
+					.tryOrFailService("Accounts")
 					.loginOrLink(getSessionAccountId(req), {
 						provider: "discord",
 						providerId: user.id,

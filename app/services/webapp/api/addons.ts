@@ -23,7 +23,7 @@ const viewer = async (req: Request, res: Response): Promise<boolean> => {
 export default async function addAddonsAPI(webApp: WebApp): Promise<void> {
 	webApp.app.get("/addons", async (req, res) => {
 		const authorized = await viewer(req, res);
-		const addons = webApp.container.getService("Addons");
+		const addons = webApp.tryOrFailService("Addons");
 		res.json({ servers: addons.getAll().map(e => Addons.forViewer(e, authorized)) });
 	});
 
@@ -35,7 +35,7 @@ export default async function addAddonsAPI(webApp: WebApp): Promise<void> {
 			return;
 		}
 
-		const entry = webApp.container.getService("Addons").get(game, id);
+		const entry = webApp.tryOrFailService("Addons").get(game, id);
 		if (!entry) {
 			res.status(404).json({ error: "no addon list for this server yet" });
 			return;

@@ -9,14 +9,14 @@ export const MenuWhyRoleCommand: MenuCommand = {
 		default_member_permissions: Discord.PermissionsBitField.Flags.ManageRoles.toString(),
 	},
 	execute: async (ctx, bot) => {
-		const { permaRoles } = bot.container.getService("Data");
+		const { permaRoles } = bot.getService("Data");
 		const userId = ctx.targetId;
 		if (!userId) {
 			ctx.reply(EphemeralResponse("TargetId missing :( (blame me or discord)"));
 			return;
 		}
 
-		if (permaRoles && permaRoles[userId]) {
+		if (permaRoles[userId]) {
 			const roles = permaRoles[userId].roles;
 			const guild = bot.getGuild();
 			if (guild) {

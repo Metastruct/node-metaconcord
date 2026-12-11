@@ -235,7 +235,7 @@ const hostedServers = (): HostedServer[] => [
 ];
 
 export default function consoleAPI(webApp: WebApp): void {
-	const bridge = () => webApp.container.getService("GameBridge");
+	const bridge = () => webApp.tryOrFailService("GameBridge");
 
 	const liveConnection = (server: HostedServer) =>
 		server.game === "gmod"

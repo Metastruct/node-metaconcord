@@ -69,20 +69,36 @@ export abstract class Service<D extends Dependencies = NoDependencies> {
 	 * container directly only from module-level code that isn't tied to one
 	 * service's declaration (API handlers, discord modules, game handlers).
 	 */
-	container: Container;
+	#container: Container;
 
 	constructor(container: Container) {
-		this.container = container;
+		this.#container = container;
+	}
+
+	/** Automatically returns a required service based on the configured dependencies. */
+	public queryService<N extends D["hard"][number]>(name: N): ServiceMap[N];
+	/** Automatically returns an optional service based on the configured dependencies. */
+	public queryService<N extends D["soft"][number]>(name: N): ServiceMap[N] | undefined;
+	public queryService<N extends keyof ServiceMap>(name: N): ServiceMap[N] | undefined {
+		return this.dependencies.hard.includes(name) ? this.#container.getService(name) : this.#container.tryService(name);
 	}
 
 	/** A hard dependency: enabled and initialized before this service's init(). */
-	getService<N extends D["hard"][number]>(name: N): ServiceMap[N] {
-		return this.container.getService(name);
+	public getService<N extends D["hard"][number]>(name: N): ServiceMap[N] {
+		return this.#container.getService(name);
 	}
 
 	/** A soft dependency: the service, or undefined when it isn't enabled. */
-	tryService<N extends D["soft"][number]>(name: N): ServiceMap[N] | undefined {
-		return this.container.tryService(name);
+	public tryService<N extends D["soft"][number]>(name: N): ServiceMap[N] | undefined {
+		return this.#container.tryService(name);
+	}
+
+	/**
+	 * Discouraged: require initialized soft dependency (behaves like {@link getService} for soft deps).
+	 * Ideally, consider making the service a hard dependency or use {@link tryService}.
+	 * */
+	public tryOrFailService<N extends ServiceName>(name: N): ServiceMap[N] {
+		return this.#container.getService(name);
 	}
 
 	async init(): Promise<void> {}

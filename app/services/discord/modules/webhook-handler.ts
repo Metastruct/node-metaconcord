@@ -1096,8 +1096,8 @@ function addContainerHeader(
 }
 
 export default async function WebhookHandlerLoader(bot: DiscordBot): Promise<void> {
-	const webapp = bot.container.getService("WebApp");
-	const localDB = bot.container.getService("LocalDB");
+	const webapp = bot.tryOrFailService("WebApp");
+	const localDB = bot.tryOrFailService("LocalDB");
 
 	const middleware = createNodeMiddleware(GitHub(), { path: "/" });
 
@@ -1128,10 +1128,10 @@ export default async function WebhookHandlerLoader(bot: DiscordBot): Promise<voi
 
 	let webhook: Discord.Webhook;
 	// all soft requirements, relay/button features just don't fire when these are disabled
-	const bridge = bot.container.tryService("GameBridge");
+	const bridge = bot.getService("GameBridge");
 
-	const github = bot.container.tryService("Github");
-	const gitlab = bot.container.tryService("Gitlab");
+	const github = bot.tryService("Github");
+	const gitlab = bot.tryService("Gitlab");
 
 	// Channel ids Gitlab commits/merge requests/pipelines can be routed to
 	// (config/gitlab.json maps project ids onto these), fetched/created lazily
@@ -1197,7 +1197,7 @@ export default async function WebhookHandlerLoader(bot: DiscordBot): Promise<voi
 	]);
 
 	bot.discord.on("interactionCreate", async (ctx: Discord.Interaction<Discord.CacheType>) => {
-		if (!bridge || !ctx.member || !ctx.isButton()) return;
+		if (!ctx.member || !ctx.isButton()) return;
 		const [action, override] = ctx.customId.split("_", 2);
 		const where = bridge.servers.gmod.filter(server => override ? override.split(",").includes(server.config.id.toString()) : Boolean(server));
 
@@ -1233,7 +1233,6 @@ export default async function WebhookHandlerLoader(bot: DiscordBot): Promise<voi
 					})
 				)
 					.then(() => {
-						if (!bridge) return;
 						ctx.editReply(
 							`<@${ctx.user.id}> successfully updated ${
 								where.length === bridge.servers.gmod.length - 1 // 0 = empty
@@ -1369,7 +1368,6 @@ export default async function WebhookHandlerLoader(bot: DiscordBot): Promise<voi
 					})
 				)
 					.then(() => {
-						if (!bridge) return;
 						ctx.editReply(
 							`<@${ctx.user.id}> successfully updated ${
 								where.length === bridge.servers.gmod.length - 1 // 0 = empty
@@ -1726,19 +1724,17 @@ export default async function WebhookHandlerLoader(bot: DiscordBot): Promise<voi
 	GitHub().on("push", async event => {
 		if (!webhook) return;
 
-		if (bridge) {
-			const payload = event.payload;
-			const branchName = getBranchByRef(payload.ref) ?? "";
-			bridge.events.emit("githubPush", {
-				repo: payload.repository.full_name,
-				branch: branchName,
-				commits: payload.commits.map(c => ({
-					author: c.author.username ?? c.author.name,
-					message: c.message.split("\n", 1)[0],
-					hash: c.id.slice(0, 12),
-				})),
-			});
-		}
+		const payload = event.payload;
+		const branchName = getBranchByRef(payload.ref) ?? "";
+		bridge.events.emit("githubPush", {
+			repo: payload.repository.full_name,
+			branch: branchName,
+			commits: payload.commits.map(c => ({
+				author: c.author.username ?? c.author.name,
+				message: c.message.split("\n", 1)[0],
+				hash: c.id.slice(0, 12),
+			})),
+		});
 
 		switch (event.payload.repository.name) {
 			case "garrysmod-chatsounds":
@@ -1875,29 +1871,27 @@ export default async function WebhookHandlerLoader(bot: DiscordBot): Promise<voi
 	GitHub().on("pull_request", async event => {
 		if (!webhook) return;
 
-		if (bridge) {
-			const payload = event.payload;
-			const pr = payload.pull_request;
-			type PrAction = "opened" | "reopened" | "closed" | "merged" | "ready_for_review";
-			const actionMap: Partial<Record<string, PrAction>> = {
-				opened: "opened",
-				reopened: "reopened",
-				ready_for_review: "ready_for_review",
-				closed: pr.merged ? "merged" : "closed",
-			};
-			const action = actionMap[payload.action];
-			if (action) {
-				bridge.events.emit("githubPullRequest", {
-					repo: payload.repository.full_name,
-					action,
-					number: pr.number,
-					title: pr.title,
-					author: payload.sender?.login ?? "unknown",
-					branch: pr.head.ref,
-					baseBranch: pr.base.ref,
-					url: pr.html_url,
-				});
-			}
+		const payload = event.payload;
+		const pr = payload.pull_request;
+		type PrAction = "opened" | "reopened" | "closed" | "merged" | "ready_for_review";
+		const actionMap: Partial<Record<string, PrAction>> = {
+			opened: "opened",
+			reopened: "reopened",
+			ready_for_review: "ready_for_review",
+			closed: pr.merged ? "merged" : "closed",
+		};
+		const action = actionMap[payload.action];
+		if (action) {
+			bridge.events.emit("githubPullRequest", {
+				repo: payload.repository.full_name,
+				action,
+				number: pr.number,
+				title: pr.title,
+				author: payload.sender?.login ?? "unknown",
+				branch: pr.head.ref,
+				baseBranch: pr.base.ref,
+				url: pr.html_url,
+			});
 		}
 
 		switch (event.payload.repository.name) {

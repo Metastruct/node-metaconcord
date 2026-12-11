@@ -28,9 +28,9 @@ export default class BanPayload extends Payload {
 		);
 		if (!notificationsChannel) return;
 
-		const pastBans = await bridge.container.getService("Bans").getBan(banned.steamId, true);
+		const pastBans = await bridge.tryOrFailService("Bans").getBan(banned.steamId, true);
 
-		const steam = bridge.container.getService("Steam");
+		const steam = bridge.tryOrFailService("Steam");
 		let steamId64 = "";
 		let bannerName = "";
 		let avatar = "";
@@ -89,7 +89,7 @@ export default class BanPayload extends Payload {
 			}
 		);
 
-		const metadata = bridge.container.getService("DiscordMetadata");
+		const metadata = bridge.tryOrFailService("DiscordMetadata");
 		const discordId = await metadata.discordIDfromSteam64(bannedSteamId64);
 		if (discordId) {
 			await metadata.update(discordId);

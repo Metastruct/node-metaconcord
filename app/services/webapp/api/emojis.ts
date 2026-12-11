@@ -8,7 +8,7 @@ type EmojiJSONWithUrl = EmojiJSON & { url: string };
 
 export default async function addEmojiAPI(webApp: WebApp): Promise<void> {
 	webApp.app.get("/discord/guild/emojis", async (_, res) => {
-		const bot = webApp.container.getService("DiscordBot");
+		const bot = webApp.tryOrFailService("DiscordBot");
 		if (!bot.discord.readyAt) {
 			res.status(500).json({
 				error: "Bot is not connected",

@@ -65,7 +65,7 @@ export const SlashSQLCommand: SlashCommand = {
 						return;
 					}
 					await ctx.deferReply();
-					const db = bot.container.getService("LocalDB")?.db;
+					const db = bot.tryOrFailService("LocalDB")?.db;
 					const res = db ? await sql.raw(query).execute(db) : undefined;
 					const file = makeFile(res);
 					await ctx.followUp(file);
@@ -74,7 +74,7 @@ export const SlashSQLCommand: SlashCommand = {
 
 				default: {
 					await ctx.deferReply();
-					const res = await bot.container.getService("RemoteDB").query(query);
+					const res = await bot.tryOrFailService("RemoteDB").query(query);
 					const file = makeFile(res);
 					await ctx.followUp(file);
 

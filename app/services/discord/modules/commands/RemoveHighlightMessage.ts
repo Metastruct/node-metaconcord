@@ -22,7 +22,7 @@ export const MenuRemoveHighlightMessageCommand: MenuCommand = {
 				return;
 			}
 
-			const starboardService = bot.container.getService("Starboard");
+			const starboardService = bot.tryOrFailService("Starboard");
 			const starred = await starboardService.isMsgStarred(ctx.targetId);
 
 			if (!starred) {

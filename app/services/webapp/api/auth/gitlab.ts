@@ -106,8 +106,8 @@ export default function gitlabAuth(webApp: WebApp): void {
 		}
 
 		try {
-			const account = await webApp.container
-				.getService("Accounts")
+			const account = await webApp
+				.tryOrFailService("Accounts")
 				.loginOrLink(getSessionAccountId(req), {
 					provider: "gitlab",
 					providerId: String(user.id),

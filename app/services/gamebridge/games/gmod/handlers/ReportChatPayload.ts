@@ -54,7 +54,7 @@ export default class ReportChatPayload extends Payload {
 			if (!parentChannelId || parentChannelId !== server.discord.config.channels.reports)
 				return;
 
-			const data = server.bridge.container.getService("Data");
+			const data = server.bridge.getService("Data");
 			const reporterSteamId64 = this.getReporterSteamId64(msg.channel.id, data);
 			if (!reporterSteamId64) return;
 
@@ -112,7 +112,7 @@ export default class ReportChatPayload extends Payload {
 
 		if (!discord.ready) return;
 
-		const data = bridge.container.getService("Data");
+		const data = bridge.getService("Data");
 		if (!data?.reportThreads) return;
 
 		const threadData = this.getThread(steamId64, data);
@@ -141,7 +141,7 @@ export default class ReportChatPayload extends Payload {
 		reportedSteamId64: string,
 		server: GmodConnection
 	): Promise<void> {
-		const data = server.bridge.container.getService("Data");
+		const data = server.bridge.getService("Data");
 		if (!data?.reportThreads) return;
 
 		if (!data.reportThreads[reporterSteamId64]) {
@@ -156,7 +156,7 @@ export default class ReportChatPayload extends Payload {
 	}
 
 	static async drainQueuedMessages(server: GmodConnection): Promise<void> {
-		const data = server.bridge.container.getService("Data");
+		const data = server.bridge.getService("Data");
 		if (!data?.reportThreads) return;
 
 		for (const [reporterSteamId64, threadArray] of Object.entries(data.reportThreads)) {

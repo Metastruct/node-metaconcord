@@ -270,7 +270,7 @@ export class DiscordMetadata extends Service.withDependencies({ hard: ["LocalDB"
 		if (query3[0]) {
 			nick = bytea.toString("utf8").replaceAll(/<[^>]*>/g, "");
 		} else {
-			const steam = this.bot.container.getService("Steam");
+			const steam = this.bot.tryOrFailService("Steam");
 			const summary = await steam.getUserSummaries(steamId);
 			nick = summary?.personaname;
 		}

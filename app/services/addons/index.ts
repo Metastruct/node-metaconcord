@@ -90,7 +90,7 @@ export class Addons extends Service.withDependencies({
 	}
 
 	private githubClient(): GithubClient | undefined {
-		const github = this.tryService("Github");
+		const github = this.queryService("Github");
 		return github?.octokit;
 	}
 

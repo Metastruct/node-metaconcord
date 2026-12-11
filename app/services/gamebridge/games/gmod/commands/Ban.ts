@@ -105,7 +105,7 @@ export const SlashBanCommand: SlashCommand = {
 	},
 
 	async execute(ctx, bot) {
-		const steam = bot.container.getService("Steam");
+		const steam = bot.tryOrFailService("Steam");
 		const summary = await steam.getUserSummaries(ctx.options.getString("steamid", true));
 		if (!summary) {
 			await ctx.showModal({

@@ -22,7 +22,7 @@ let lastAttempt = 0;
 /** Discord guild widget, fetched server-side so browsers don't have to reach discord.com. */
 export default function discordWidgetAPI(webApp: WebApp): void {
 	webApp.app.get("/discord/guild/widget", async (_, res) => {
-		const bot = webApp.container.getService("DiscordBot");
+		const bot = webApp.tryOrFailService("DiscordBot");
 		const guild = bot.getGuild();
 		if (!guild) {
 			res.status(503).json({ error: "bot is not in the guild" });

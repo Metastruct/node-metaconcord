@@ -91,7 +91,7 @@ export default async function DiscordGuildIconLoader(bot: DiscordBot): Promise<v
 	bot.discord.on("clientReady", async () => {
 		const guild = bot.getGuild();
 		if (!guild) return;
-		const data = bot.container.getService("Data");
+		const data = bot.getService("Data");
 
 		const changeIcon = async (filePath: string, eventName: string) => {
 			const eventChange = data.lastDiscordGuildEvent !== eventName;

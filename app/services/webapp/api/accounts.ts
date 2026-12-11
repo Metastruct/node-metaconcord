@@ -48,7 +48,7 @@ export default function accountsAPI(webApp: WebApp): void {
 		windowMs: 60_000,
 		limit: 600,
 	});
-	const accounts = () => webApp.container.getService("Accounts");
+	const accounts = () => webApp.tryOrFailService("Accounts");
 
 	// ?provider=steam or minecraft, required; steam entries also carry steamId64, minecraft ones uuid
 	webApp.app.get("/accounts/staff", limiter, requireServerToken, async (req, res) => {
