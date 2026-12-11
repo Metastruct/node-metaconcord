@@ -322,7 +322,6 @@ export default defineConfig([
 			"package-json/restrict-fields-when-private": "error",
 			"package-json/sort-scripts": "error",
 			"package-json/types-in-dev-dependencies": "error",
-			"package-json/no-http-dependencies": "off", // TODO [eslint-plugin-import-x@>4.18.1] Remove this line again.
 		},
 	},
 ]);
