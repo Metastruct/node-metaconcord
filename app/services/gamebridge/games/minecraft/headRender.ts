@@ -41,7 +41,7 @@ async function fetchSkinUrl(uuid: string): Promise<string | undefined> {
 	if (!res.ok) return;
 
 	const body = (await res.json()) as {
-		properties?: { name: string; value: string }[];
+		properties?: Array<{ name: string; value: string }>;
 	};
 	const encoded = body.properties?.find(p => p.name === TEXTURES_PROPERTY)?.value;
 	if (!encoded) return;

@@ -21,7 +21,7 @@ import VoteKickPayload from "./VoteKickPayload.ts";
 
 // The wire-protocol name (e.g. "StatusPayload") the gmod addon sends is the
 // handler class's own declared name, so no separate name mapping is needed.
-const handlers: (typeof Payload)[] = [
+const handlers: Array<typeof Payload> = [
 	AddonsPayload,
 	AdminNotifyPayload,
 	BanAppealPayload,

@@ -21,7 +21,7 @@ const AllowedVideoTypes = new Set(["video/webm", "video/mp4", "video/quicktime"]
 const MAX_FILE_SIZE = 25_000_000;
 const TIMEOUT = 120_000;
 
-const GLITCH: { segment: number; count: number }[] = [
+const GLITCH: Array<{ segment: number; count: number }> = [
 	{ segment: 1, count: 2 }, // 1  mild
 	{ segment: 0.8, count: 3 }, // 2
 	{ segment: 0.6, count: 4 }, // 3

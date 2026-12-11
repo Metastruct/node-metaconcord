@@ -91,7 +91,7 @@ function buildSignature(input: {
 	gamemode: string;
 	defcon: number;
 	countdown?: { text: string; time: number };
-	players: { id: string; nick: string; isAfk?: boolean }[];
+	players: Array<{ id: string; nick: string; isAfk?: boolean }>;
 }): unknown {
 	return {
 		...input,

@@ -225,7 +225,7 @@ export class Starboard extends Service.withDependencies({ hard: ["LocalDB", "Dis
 					webhook = await channel.createWebhook({ name: "metaconcord starboard" });
 
 				if (webhook) {
-					const components: Discord.ActionRowBuilder<Discord.ButtonBuilder>[] = [
+					const components: Array<Discord.ActionRowBuilder<Discord.ButtonBuilder>> = [
 						new Discord.ActionRowBuilder<Discord.ButtonBuilder>().addComponents(
 							new Discord.ButtonBuilder()
 								.setLabel("Jump to message")

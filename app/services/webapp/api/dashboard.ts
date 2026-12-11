@@ -35,7 +35,7 @@ const CONFIG_NAME = /^[a-z0-9][a-z0-9.-]*\.json$/i;
 const isConfigFile = (name: string): boolean =>
 	CONFIG_NAME.test(name) && !name.endsWith(".example.json");
 
-const listConfigs = async (): Promise<{ name: string; content: unknown; error?: string }[]> => {
+const listConfigs = async (): Promise<Array<{ name: string; content: unknown; error?: string }>> => {
 	const names = (await fs.readdir(CONFIG_DIR)).filter(isConfigFile).toSorted(localeCompare);
 	return Promise.all(
 		names.map(async name => {

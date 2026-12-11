@@ -4,7 +4,7 @@ export default interface AddonsRequest extends PayloadRequest {
 	name: "AddonsPayload";
 	data: {
 		/** One row per addon root. Absent when the server has no native module. */
-		repos?: {
+		repos?: Array<{
 			/** directory name under ~/gserv/repos */
 			repo: string;
 			/** addon root inside the repo, "." when the repo itself is the addon */
@@ -15,14 +15,14 @@ export default interface AddonsRequest extends PayloadRequest {
 			wsid: string;
 			/** branch name, or a short sha when HEAD is detached */
 			branch: string;
-		}[];
+		}>;
 		/** Game content the server has mounted, reported on every connect. */
-		games?: {
+		games?: Array<{
 			folder: string;
 			/** Absent when the engine has no name for it; the folder is the fallback. */
 			title?: string;
 			/** The steam app id. */
 			depot?: number;
-		}[];
+		}>;
 	};
 }

@@ -7,7 +7,7 @@ declare global {
 		 * The Iterator.concat() static method creates a new Iterator object from a list of iterable objects.
 		 * The new iterator yields the values from each of the input iterables in sequence.
 		 */
-		concat<T>(...iterables: Iterable<T>[]): IteratorObject<
+		concat<T>(...iterables: Array<Iterable<T>>): IteratorObject<
 			T,
 			undefined,
 			unknown

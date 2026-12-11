@@ -28,7 +28,7 @@ type ImgurImage = {
 	is_ad: boolean;
 	in_most_viral: boolean;
 	has_sound: boolean;
-	tags: Array<string>;
+	tags: string[];
 	ad_type: number;
 	ad_url: string;
 	edited: string;

@@ -28,7 +28,7 @@ export type LinkSource = "oauth" | "openid" | "ingame" | "import";
 export type Role = "administrator" | "developer" | "trial-developer";
 
 /** Providers that can log someone in, so an account must keep at least one. */
-export const LOGIN_PROVIDERS = ["discord", "steam", "github", "gitlab"] as const satisfies Partial<AccountProvider>[];
+export const LOGIN_PROVIDERS = ["discord", "steam", "github", "gitlab"] as const satisfies Array<Partial<AccountProvider>>;
 type LoginProvider = typeof LOGIN_PROVIDERS[number];
 const isLoginProvider = (provider: unknown) => LOGIN_PROVIDERS.some(loginProvider => loginProvider === provider);
 
@@ -249,7 +249,7 @@ export class Accounts extends Service.withDependencies({
 		const rows = (await this.remoteDB.query(
 			"SELECT account_id FROM account_links WHERE provider = $1 AND provider_id = $2",
 			[provider, providerId]
-		)) as Pick<LinkRow, "account_id">[];
+		)) as Array<Pick<LinkRow, "account_id">>;
 		if (!rows[0]) return;
 		return this.get(Number(rows[0].account_id));
 	}
@@ -273,14 +273,14 @@ export class Accounts extends Service.withDependencies({
 	 */
 	async staff(
 		provider: AccountProvider
-	): Promise<{ providerId: string; name: string; roles: Role[] }[]> {
+	): Promise<Array<{ providerId: string; name: string; roles: Role[] }>> {
 		const rows = (await this.remoteDB.query(
 			`SELECT a.roles, l.provider_id, l.name
 			 FROM accounts a JOIN account_links l ON l.account_id = a.id
 			 WHERE l.provider = $2 AND l.source <> 'import' AND a.roles ?| $1::text[]
 			 ORDER BY a.id`,
 			[ROLES, provider]
-		)) as { roles: Role[]; provider_id: string; name: string }[];
+		)) as Array<{ roles: Role[]; provider_id: string; name: string }>;
 		return rows.map(r => ({ providerId: r.provider_id, name: r.name, roles: r.roles }));
 	}
 
@@ -452,7 +452,7 @@ export class Accounts extends Service.withDependencies({
 		const rows = (await this.remoteDB.query(
 			"UPDATE accounts SET session_version = session_version + 1 WHERE id = $1 RETURNING session_version",
 			[accountId]
-		)) as { session_version: number }[];
+		)) as Array<{ session_version: number }>;
 		this.invalidate(accountId);
 		return rows[0]?.session_version ?? 0;
 	}
@@ -534,7 +534,7 @@ export class Accounts extends Service.withDependencies({
 			const members = await this.teamMembers();
 			const rows = (await this.remoteDB.query(
 				"SELECT DISTINCT account_id FROM account_links WHERE provider IN ('github', 'steam') AND source <> 'import'"
-			)) as { account_id: string }[];
+			)) as Array<{ account_id: string }>;
 
 			let changed = 0;
 			for (const row of rows) {
@@ -757,7 +757,7 @@ export class Accounts extends Service.withDependencies({
 			 WHERE code = $1 AND provider = $2 AND used_at IS NULL AND expires_at > now()
 			 RETURNING account_id`,
 			[code.toUpperCase(), provider]
-		)) as { account_id: string }[];
+		)) as Array<{ account_id: string }>;
 		if (!rows[0]) return { error: "unknown or expired code" };
 
 		const accountId = Number(rows[0].account_id);

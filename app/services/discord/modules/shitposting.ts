@@ -143,7 +143,7 @@ const COMMON_EMOJIS = [
 ];
 const EVENTS = events;
 
-const lastMsgs: Discord.Message<boolean>[] = [];
+const lastMsgs: Array<Discord.Message<boolean>> = [];
 const lastReactedMessages = new Set<string>();
 const lastReactedUsers = new Set<string>();
 

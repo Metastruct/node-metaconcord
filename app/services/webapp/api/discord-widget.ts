@@ -12,7 +12,7 @@ type Widget = {
 	name: string;
 	instant_invite: string | null;
 	presence_count: number;
-	members: { game?: { name: string } }[];
+	members: Array<{ game?: { name: string } }>;
 };
 
 let cached: { data: Widget; expires: number } | undefined;

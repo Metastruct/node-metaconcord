@@ -1526,7 +1526,7 @@ export class Fluxer extends Service.withDependencies({ hard: ["LocalDB", "Discor
 				return content;
 			}
 			const data = (await response.json()) as {
-				refreshed_urls?: { original: string; refreshed: string | null }[];
+				refreshed_urls?: Array<{ original: string; refreshed: string | null }>;
 			};
 			const refreshed = new Map<string, string>();
 			for (const entry of data.refreshed_urls ?? []) {

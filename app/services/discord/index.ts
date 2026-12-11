@@ -230,7 +230,7 @@ export class DiscordBot extends Service.withDependencies({
 
 		lastMessageId = msg.id;
 
-		const urls: Array<string> = [];
+		const urls: string[] = [];
 		if (imgurUrls) {
 			for (const imageUrl of imgurUrls) {
 				const id = Array.from(imageUrl.matchAll(ImgurRegex), m => m[1])[0]; // wtf there has to be a better way

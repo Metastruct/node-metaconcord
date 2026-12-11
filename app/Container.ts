@@ -50,7 +50,7 @@ export class Container {
 		}
 	}
 
-	private bootOrder(): Service<Dependencies>[] {
+	private bootOrder(): Array<Service<Dependencies>> {
 		const servicesByName = new Map<ServiceName, Service<Dependencies>>();
 		const graph = new Map<ServiceName, readonly ServiceName[]>();
 

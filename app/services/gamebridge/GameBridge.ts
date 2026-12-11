@@ -18,7 +18,7 @@ import StatsHistory from "./StatsHistory.ts";
 export type GitHubPushPayload = {
 	repo: string;
 	branch: string;
-	commits: { author: string; message: string; hash: string }[];
+	commits: Array<{ author: string; message: string; hash: string }>;
 };
 
 export type GitHubPullRequestPayload = {

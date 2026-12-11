@@ -2,7 +2,7 @@ import type PayloadRequest from "./PayloadRequest.ts";
 export default interface AddonsRequest extends PayloadRequest {
 	name: "AddonsPayload";
 	data: {
-		mods: {
+		mods: Array<{
 			modId: string;
 			displayName: string;
 			version: string;
@@ -13,6 +13,6 @@ export default interface AddonsRequest extends PayloadRequest {
 			fingerprint?: number;
 			sources?: string;
 			issues?: string;
-		}[];
+		}>;
 	};
 }

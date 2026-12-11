@@ -61,15 +61,13 @@ export class OIDC extends Service.withDependencies({ hard: ["WebApp", "LocalDB",
 		const clients = this.config.clients.map(client => ({
 			...client,
 			response_types: client.response_types as
-				| (
-						| "code"
+				| Array<| "code"
 						| "id_token"
 						| "id_token token"
 						| "code id_token"
 						| "code token"
 						| "code id_token token"
-						| "none"
-				)[]
+						| "none">
 				| undefined,
 			id_token_signed_response_alg:
 				client.id_token_signed_response_alg as ClientMetadata["id_token_signed_response_alg"],

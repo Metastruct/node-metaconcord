@@ -18,7 +18,7 @@ export default interface StatusRequest extends PayloadRequest {
 		};
 		defcon?: number;
 		hostname?: string;
-		players?: {
+		players?: Array<{
 			steamId64: string;
 			avatar?: string;
 			ip: string;
@@ -29,7 +29,7 @@ export default interface StatusRequest extends PayloadRequest {
 			nick: string;
 			isPirate?: boolean;
 			entIndex?: number;
-		}[];
+		}>;
 		mapName?: string;
 		workshopMap?: {
 			name: string;

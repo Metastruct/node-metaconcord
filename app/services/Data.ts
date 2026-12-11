@@ -51,7 +51,7 @@ export class Data extends Service.withoutDependencies {
 			roles: { [roleId: string]: { adderId: string; timeStamp: number } };
 		};
 	} = {};
-	rules: Array<Rule> = [];
+	rules: Rule[] = [];
 	tempVoiceChannels: {
 		[ownerId: string]: {
 			channelId: string;

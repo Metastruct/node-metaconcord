@@ -40,7 +40,7 @@ export type FluxerMessage = {
 	type: number;
 	attachments?: FluxerAttachment[] | null;
 	embeds?: FluxerMessageEmbed[];
-	stickers?: { id: string; name: string }[] | null;
+	stickers?: Array<{ id: string; name: string }> | null;
 	mentions: FluxerUser[];
 	mention_roles: string[];
 	message_reference?: {
@@ -74,18 +74,18 @@ export type FluxerThreadChannel = {
 	applied_tags?: string[] | null;
 	message_count?: number;
 	member_count?: number;
-	available_tags?: { id: string; name: string; moderated?: boolean }[] | null;
+	available_tags?: Array<{ id: string; name: string; moderated?: boolean }> | null;
 };
 
 export type FluxerMessageSnapshot = {
 	content?: string;
 	timestamp?: string;
 	edited_timestamp?: string | null;
-	mentions?: (string | FluxerUser)[];
+	mentions?: Array<string | FluxerUser>;
 	mention_roles?: string[];
 	attachments?: FluxerAttachment[];
 	embeds?: unknown[] | null;
-	stickers?: { id: string; name: string }[];
+	stickers?: Array<{ id: string; name: string }>;
 	type?: number;
 };
 
@@ -116,7 +116,7 @@ type UploadPlan = {
 	upload_url?: string;
 	upload_id?: string;
 	part_size?: number;
-	parts?: { part_number: number; upload_url: string }[];
+	parts?: Array<{ part_number: number; upload_url: string }>;
 };
 
 export class FluxerApiError extends Error {
@@ -239,7 +239,7 @@ export class FluxerRest {
 				})),
 			}
 		);
-		const multipart: { upload_filename: string; upload_id: string }[] = [];
+		const multipart: Array<{ upload_filename: string; upload_id: string }> = [];
 		for (const plan of response.attachments) {
 			const file = requested[plan.id];
 			if (plan.upload_mode === "singlepart") {

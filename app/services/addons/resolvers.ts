@@ -614,11 +614,11 @@ export async function resolveCurseforge(
 		const matches = (
 			await axios.post<{
 				data: {
-					exactMatches: {
+					exactMatches: Array<{
 						/** the mod id, not the fingerprint */
 						id: number;
 						file: { modId: string | number; fileFingerprint: number };
-					}[];
+					}>;
 				};
 			}>(
 				"https://api.curseforge.com/v1/fingerprints",
@@ -634,13 +634,13 @@ export async function resolveCurseforge(
 		const mods = modIds.length > 0
 			? (
 				await axios.post<{
-					data: {
+					data: Array<{
 						id: number;
 						name: string;
 						summary: string;
 						logo: { thumbnailUrl: string } | null;
 						links: { websiteUrl: string };
-					}[];
+					}>;
 				}>(
 					"https://api.curseforge.com/v1/mods",
 					{ modIds },

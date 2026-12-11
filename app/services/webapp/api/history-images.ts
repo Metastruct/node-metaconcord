@@ -43,7 +43,7 @@ const ALLOWED_TYPES = new Set(["image/png", "image/jpeg", "image/gif", "image/we
  * The extension has to come from the bytes: several imgur URLs ending in .jpg
  * actually serve PNG, and Steam's UGC URLs carry no extension at all.
  */
-const SIGNATURES: { ext: string; test: (b: Buffer) => boolean }[] = [
+const SIGNATURES: Array<{ ext: string; test: (b: Buffer) => boolean }> = [
 	{ ext: "png", test: b => b.subarray(0, 8).equals(Buffer.from("89504e470d0a1a0a", "hex")) },
 	{ ext: "jpg", test: b => b.subarray(0, 3).equals(Buffer.from("ffd8ff", "hex")) },
 	{ ext: "gif", test: b => b.subarray(0, 4).toString("latin1") === "GIF8" },

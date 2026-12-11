@@ -151,6 +151,13 @@ export default defineConfig([
 				},
 			],
 
+			"@typescript-eslint/array-type": [
+				"error",
+				{
+					default: "array-simple",
+				},
+			],
+
 			"import-x/consistent-type-specifier-style": [ "error", "prefer-top-level-if-only-type-imports" ],
 
 			"simple-import-sort/imports": [

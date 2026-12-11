@@ -224,10 +224,10 @@ type SourceLanguageCodes = (typeof SourceLanguages)[number]["language"];
 type TargetLanguageCodes = (typeof TargetLanguages)[number]["language"];
 
 interface DeeplResponse {
-	translations: {
+	translations: Array<{
 		detected_source_language: string;
 		text: string;
-	}[];
+	}>;
 }
 interface DeeplOptions {
 	text: string[];

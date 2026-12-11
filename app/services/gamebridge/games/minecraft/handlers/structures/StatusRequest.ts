@@ -7,9 +7,9 @@ export default interface StatusRequest extends PayloadRequest {
 		maxPlayers: number;
 		/** seconds since server start */
 		uptime: number;
-		players: {
+		players: Array<{
 			nick: string;
 			uuid: string;
-		}[];
+		}>;
 	};
 }

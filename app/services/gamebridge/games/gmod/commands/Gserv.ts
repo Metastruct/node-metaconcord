@@ -3,7 +3,7 @@ import * as Discord from "discord.js";
 import type GmodConnection from "#/app/services/gamebridge/games/gmod/GmodConnection.ts";
 import { EphemeralResponse, type SlashCommand } from "#/extensions/discord.ts";
 // order matters for the menu
-const VALID_GSERV_COMMANDS: [string, string][] = [
+const VALID_GSERV_COMMANDS: Array<[string, string]> = [
 	["qu rehash", "runs both qu and rehash"],
 	["qu", "Quickly updates repositories."],
 	["rehash", "Rehashes the server."],

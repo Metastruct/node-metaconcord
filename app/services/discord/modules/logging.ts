@@ -345,10 +345,10 @@ export default function LoggingLoader(bot: DiscordBot): void {
 							// $add/$remove (role changes) list roles rather than
 							// diffing an old/new value, so handle them separately.
 							if (change.key === "$add" || change.key === "$remove") {
-								const roles = (change.new ?? change.old ?? []) as {
+								const roles = (change.new ?? change.old ?? []) as Array<{
 									id: string;
 									name: string;
-								}[];
+								}>;
 								const list =
 									roles.length > 0
 										? roles.map(r => `${r.name} (${r.id})`).join(", ")

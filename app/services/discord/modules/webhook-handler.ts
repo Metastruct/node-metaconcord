@@ -46,7 +46,7 @@ const MAX_COMMITS = 5;
 const COMPONENT_TEXT_LIMIT = 4000;
 const DIFF_SAFETY_MARGIN = 100;
 
-function diffBudget(...parts: (string | undefined)[]): number {
+function diffBudget(...parts: Array<string | undefined>): number {
 	const used = parts.reduce((total, part) => total + (part?.length ?? 0), 0);
 	return Math.max(0, COMPONENT_TEXT_LIMIT - used - DIFF_SAFETY_MARGIN);
 }
@@ -82,7 +82,7 @@ const CHECK_CONCLUSION_EMOJI: Record<string, string> = {
 	in_progress: "🔁",
 };
 
-function getCheckTarget(pullRequests: { number: number }[], headBranch: string = "unknown branch"): string {
+function getCheckTarget(pullRequests: Array<{ number: number }>, headBranch: string = "unknown branch"): string {
 	return pullRequests.length > 0
 		? `pull request #${pullRequests[0].number}`
 		: (headBranch);
@@ -210,7 +210,7 @@ function restoreEntry(row: TrackedCommitMessageRow): TrackedCommitMessage {
 		components,
 		container,
 		checksDisplay,
-		checks: new Map(JSON.parse(row.checks_json) as [string, string][]),
+		checks: new Map(JSON.parse(row.checks_json) as Array<[string, string]>),
 	};
 }
 
@@ -577,7 +577,7 @@ function differingRegions(oldBody: string, newBody: string): DiffRegion[] {
 
 // Collapses the runs of a long line that didn't change to "…", keeping a little
 // context around every changed region so multiple edits all stay visible.
-function collapseLine(body: string, regions: [number, number][]): string {
+function collapseLine(body: string, regions: Array<[number, number]>): string {
 	const keep = new Array<boolean>(body.length).fill(false);
 	for (const [start, end] of regions) {
 		const from = Math.max(0, start - DIFF_CLIP_CONTEXT);
@@ -609,7 +609,7 @@ function collapseLine(body: string, regions: [number, number][]): string {
 
 // Keeps an over-long line to just its changed parts, still showing the leading
 // diff marker (+/-/space) so a collapsed line doesn't read as context.
-function clipDiffLine(line: string, regions: [number, number][]): string {
+function clipDiffLine(line: string, regions: Array<[number, number]>): string {
 	if (line.length <= MAX_DIFF_LINE_LENGTH) return line;
 
 	const marker = line[0];
@@ -622,7 +622,7 @@ function clipDiffLine(line: string, regions: [number, number][]): string {
 // Pairs each removed line with its added counterpart so the changed regions
 // within both can be located, then collapses every over-long line.
 function clipDiffLines(content: string[]): string[] {
-	const regions: ([number, number][] | undefined)[] = new Array(content.length).fill(undefined);
+	const regions: Array<Array<[number, number]> | undefined> = new Array(content.length).fill(undefined);
 	let i = 0;
 	while (i < content.length) {
 		// a change group runs while we keep seeing +/- lines (and the "\ No newline"
@@ -915,9 +915,9 @@ const getGitHubPullRequestDiff = async (
 
 const getPullRequestFiles = async (
 	prApiUrl: string
-): Promise<components["schemas"]["diff-entry"][] | undefined> => {
+): Promise<Array<components["schemas"]["diff-entry"]> | undefined> => {
 	try {
-		const res = await axios.get<components["schemas"]["diff-entry"][]>(prApiUrl + "/files", {
+		const res = await axios.get<Array<components["schemas"]["diff-entry"]>>(prApiUrl + "/files", {
 			timeout: 10_000,
 		}); // why this isn't in the payload I have no idea
 		return res.data;
@@ -1051,7 +1051,7 @@ function linkByPath(changes: string[]): Map<string, string> {
 	return links;
 }
 
-function GetPullRequestChanges(files: components["schemas"]["diff-entry"][]): string[] {
+function GetPullRequestChanges(files: Array<components["schemas"]["diff-entry"]>): string[] {
 	return files.map(f => {
 		// leading "-" is escaped: unescaped, Discord renders a line starting with
 		// "- " as a markdown list bullet instead of a literal minus sign
@@ -2135,7 +2135,7 @@ export default async function WebhookHandlerLoader(bot: DiscordBot): Promise<voi
 
 		let includesLua = false;
 		const containers: Discord.ContainerBuilder[] = [];
-		const commitShas: (string | undefined)[] = [];
+		const commitShas: Array<string | undefined> = [];
 
 		if (commits.length > MAX_COMMITS) {
 			const container = new Discord.ContainerBuilder().setAccentColor(0xFF_D7_00);

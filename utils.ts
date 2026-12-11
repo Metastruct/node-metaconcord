@@ -63,8 +63,8 @@ type Entry<T> = {
 	[K in keyof T]-?: [K, T[K]];
 }[keyof T];
 
-export function entriesOf<T extends object>(obj: T): Entry<T>[] {
-	return Object.entries(obj) as Entry<T>[];
+export function entriesOf<T extends object>(obj: T): Array<Entry<T>> {
+	return Object.entries(obj) as Array<Entry<T>>;
 }
 
 const LUA_ESCAPES: Record<string, string> = {
@@ -168,7 +168,7 @@ export const f = (
 	name: string,
 	value: string,
 	inline?: boolean
-): { name: string; value: string; inline: boolean }[] => [
+): Array<{ name: string; value: string; inline: boolean }> => [
 	{
 		name,
 		value,

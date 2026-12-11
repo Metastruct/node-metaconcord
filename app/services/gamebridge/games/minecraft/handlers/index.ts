@@ -13,7 +13,7 @@ import StatusPayload from "./StatusPayload.ts";
 
 // The wire-protocol name (e.g. "ChatPayload") the mod sends is the handler
 // class's own declared name, so no separate name mapping is needed.
-const handlers: (typeof Payload)[] = [
+const handlers: Array<typeof Payload> = [
 	AddonsPayload,
 	AdvancementPayload,
 	ChatPayload,

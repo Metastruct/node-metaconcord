@@ -155,7 +155,7 @@ export async function getPlayerList(
 	if (!Array.isArray(data)) {
 		throw new TypeError(`playerlist topic returned an error: ${raw}`);
 	}
-	return (data as Record<string, unknown>[]).map(entry => ({
+	return (data as Array<Record<string, unknown>>).map(entry => ({
 		ckey: typeof entry.ckey === "string" ? entry.ckey : "",
 		name: typeof entry.name === "string" ? entry.name : "Unknown",
 		job: typeof entry.job === "string" ? entry.job : undefined,
