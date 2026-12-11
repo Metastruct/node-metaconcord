@@ -151,6 +151,13 @@ export default defineConfig([
 				},
 			],
 
+			"@typescript-eslint/adjacent-overload-signatures": [
+				"error",
+				{
+					ignoreAccessors: true,
+				},
+			],
+
 			"@typescript-eslint/array-type": [
 				"error",
 				{
