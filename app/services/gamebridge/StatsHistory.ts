@@ -19,7 +19,7 @@ export type StatsSample = {
 /** Fixed-size ring of the latest stats samples, 10 minutes at one sample every 5s. */
 export default class StatsHistory {
 	static readonly SIZE = 120;
-	private samples: StatsSample[] = [];
+	private readonly samples: StatsSample[] = [];
 
 	push(sample: StatsSample): void {
 		this.samples.push(sample);

@@ -26,7 +26,7 @@ export default class GservPayload extends Payload {
 	protected static override responseSchema = responseSchema;
 
 	private static nextId = 0;
-	private static runs = new Map<string, Run>();
+	private static readonly runs = new Map<string, Run>();
 
 	static override async send(payload: GservResponse, server: GmodConnection): Promise<void> {
 		super.send(payload, server);

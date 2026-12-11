@@ -9,7 +9,7 @@ import type { ServiceName, ServiceProvider } from "./services/types.ts";
 
 export class Container {
 	readonly app: App;
-	private providers: ServiceProvider[];
+	private readonly providers: ServiceProvider[];
 	private services: Partial<ServiceMap> = {};
 
 	constructor(app: App, providers: ServiceProvider[]) {

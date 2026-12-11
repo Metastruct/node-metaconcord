@@ -9,7 +9,7 @@ export default class RconPayload extends Payload {
 	protected static override responseSchema = responseSchema;
 
 	private static callbackId = 0;
-	private static callbackMap: Map<string, (req: RconRequest) => void> = new Map();
+	private static readonly callbackMap: Map<string, (req: RconRequest) => void> = new Map();
 
 	static override async send(payload: RconResponse, server: GmodConnection): Promise<void> {
 		super.send(payload, server);

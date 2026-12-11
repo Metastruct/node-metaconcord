@@ -165,7 +165,7 @@ abstract class MarkovChainBase {
 }
 
 export class MarkovChain extends MarkovChainBase {
-	#db: LocalDatabase;
+	readonly #db: LocalDatabase;
 
 	constructor(db: LocalDatabase) {
 		super();

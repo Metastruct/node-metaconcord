@@ -17,7 +17,7 @@ export default class AdminNotifyPayload extends Payload {
 		[steamId64: string]: number;
 	} = {};
 
-	private static activeReportEmbeds: Map<
+	private static readonly activeReportEmbeds: Map<
 		string,
 		{ guildId: string; channelId: string; messageId: string }
 	> = new Map();

@@ -23,7 +23,7 @@ const roundToDays = (duration: Temporal.Duration) => duration.round({ smallestUn
 const messageDateComparator = (a: Message, b: Message) => a.createdAt.getTime() - b.createdAt.getTime();
 
 class ChannelTrimmingState {
-	#maxAge: Temporal.Duration;
+	readonly #maxAge: Temporal.Duration;
 	#cache: MinHeap<Message>;
 	#fetchTimestamp: string;
 
@@ -73,8 +73,8 @@ class ChannelTrimmingState {
 }
 
 class ChannelTrimmer {
-	#channel: TextChannel;
-	#state: ChannelTrimmingState;
+	readonly #channel: TextChannel;
+	readonly #state: ChannelTrimmingState;
 
 	constructor(channel: TextChannel, duration: Temporal.Duration) {
 		this.#channel = channel;

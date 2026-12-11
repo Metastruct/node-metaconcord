@@ -69,7 +69,7 @@ export abstract class Service<D extends Dependencies = NoDependencies> {
 	 * container directly only from module-level code that isn't tied to one
 	 * service's declaration (API handlers, discord modules, game handlers).
 	 */
-	#container: Container;
+	readonly #container: Container;
 
 	constructor(container: Container) {
 		this.#container = container;

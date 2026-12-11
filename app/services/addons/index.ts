@@ -79,10 +79,10 @@ export class Addons extends Service.withDependencies({
 }) {
 	override readonly name = "Addons";
 
-	private lastGmodRefresh = new Map<number, number>();
-	private gmodGames = new Map<number, MountedGame[]>();
-	private retryTimers = new Map<number, ReturnType<typeof setTimeout>>();
-	private workshopCache = new TTLCache<ResolvedMeta | null>(DAY);
+	private readonly lastGmodRefresh = new Map<number, number>();
+	private readonly gmodGames = new Map<number, MountedGame[]>();
+	private readonly retryTimers = new Map<number, ReturnType<typeof setTimeout>>();
+	private readonly workshopCache = new TTLCache<ResolvedMeta | null>(DAY);
 
 	override async init(): Promise<void> {
 		const data = this.getService("Data");

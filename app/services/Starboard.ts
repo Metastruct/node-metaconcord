@@ -28,7 +28,7 @@ const attachmentToFile = (attachment: Discord.Attachment): Discord.AttachmentBui
 export class Starboard extends Service.withDependencies({ hard: ["LocalDB", "DiscordBot"] }) {
 	override readonly name = "Starboard";
 
-	private pendingMessages = new Set<string>();
+	private readonly pendingMessages = new Set<string>();
 	private localDB!: LocalDB;
 	private bot!: DiscordBot;
 

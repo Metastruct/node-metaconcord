@@ -115,6 +115,7 @@ export default defineConfig([
 			"@typescript-eslint/no-deprecated": "warn",
 			"@typescript-eslint/no-misused-spread": "error",
 			"@typescript-eslint/no-unnecessary-template-expression": "error",
+			"@typescript-eslint/prefer-readonly": "error",
 
 			// Rules demoted to warning:
 			"unicorn/prefer-simple-condition-first": "warn", // Sometimes violating these makes sense for aesthetic reasons:

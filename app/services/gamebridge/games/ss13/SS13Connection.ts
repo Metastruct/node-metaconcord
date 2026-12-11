@@ -30,7 +30,7 @@ export default class SS13Connection extends GameConnection {
 	// configured instance that's currently online, one container each.
 	instances = new Map<number, SS13InstanceState>();
 
-	private instanceBackgroundImages = new Map<number, string | undefined>();
+	private readonly instanceBackgroundImages = new Map<number, string | undefined>();
 
 	getInstanceBackground(instanceId: number): string | undefined {
 		if (!this.instanceBackgroundImages.has(instanceId)) {

@@ -41,7 +41,7 @@ type HostedServer = {
 abstract class ConsoleSession {
 	protected closed = false;
 	private lineTimes: number[] = [];
-	private expiryTimer: ReturnType<typeof setTimeout>;
+	private readonly expiryTimer: ReturnType<typeof setTimeout>;
 
 	protected readonly conn: WebSocketConnection;
 	protected readonly user: Session;

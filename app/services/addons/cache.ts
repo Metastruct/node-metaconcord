@@ -1,7 +1,7 @@
 /** Minimal in-memory TTL cache; callers decide what to do on miss. */
 export class TTLCache<V> {
-	private entries = new Map<string, { value: V; expires: number }>();
-	private ttlMs: number;
+	private readonly entries = new Map<string, { value: V; expires: number }>();
+	private readonly ttlMs: number;
 
 	constructor(ttlMs: number) {
 		this.ttlMs = ttlMs;

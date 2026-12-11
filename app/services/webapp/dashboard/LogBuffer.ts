@@ -15,7 +15,7 @@ function IteratorDrop<T>(iterator: Iterable<T>, count: number) {
  * output. Importing this module installs the capture.
  */
 class LogBuffer extends EventEmitter<{ line: [LogLine] }> {
-	private lines = new CircularBuffer<LogLine>(Array, CAPACITY);
+	private readonly lines = new CircularBuffer<LogLine>(Array, CAPACITY);
 	private partial = { stdout: "", stderr: "" };
 
 	constructor() {

@@ -55,7 +55,7 @@ export default class GameBridge extends Service.withDependencies({ hard: ["WebAp
 	 * Stats ring buffers keyed by "<game>:<id>". Kept here rather than on the
 	 * connection objects, which are recreated on every websocket reconnect.
 	 */
-	private stats = new Map<string, StatsHistory>();
+	private readonly stats = new Map<string, StatsHistory>();
 
 	statsFor(game: keyof GameBridge["servers"], id: number): StatsHistory {
 		const key = `${game}:${id}`;

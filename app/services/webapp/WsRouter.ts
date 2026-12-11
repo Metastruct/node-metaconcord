@@ -15,7 +15,7 @@ export type WsRequestHandler = (req: WebSocketRequest) => void;
  */
 export class WsRouter {
 	readonly ws: WebSocketServer;
-	private routes = new Map<string, WsRequestHandler>();
+	private readonly routes = new Map<string, WsRequestHandler>();
 
 	constructor(httpServer: HTTPServer) {
 		this.ws = new WebSocketServer({

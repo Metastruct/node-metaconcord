@@ -178,7 +178,7 @@ export class Accounts extends Service.withDependencies({
 	override readonly name = "Accounts";
 
 	private remoteDB!: RemoteDB;
-	private cache = new Map<number, { account: AccountWithLinks; at: number }>();
+	private readonly cache = new Map<number, { account: AccountWithLinks; at: number }>();
 
 	override async init(): Promise<void> {
 		this.remoteDB = this.getService("RemoteDB");
