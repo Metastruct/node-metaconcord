@@ -91,15 +91,14 @@ export class Container {
 		return this.services[service];
 	}
 
-	/** True when the service is enabled (not necessarily ready). */
-	has(name: ServiceName): boolean {
-		return !!this.services[name];
+	#hasService(name: ServiceName): boolean {
+		return Boolean(this.services[name]);
 	}
 
 	/** Express middleware: 503 unless every named service is enabled. */
 	requireServices(...names: ServiceName[]) {
 		return (_req: Request, res: Response, next: NextFunction): void => {
-			const missing = names.filter(name => !this.has(name));
+			const missing = names.filter(name => !this.#hasService(name));
 			if (missing.length > 0) {
 				res.status(503).json({
 					error: `${missing.join(", ")} not enabled on this instance`,
