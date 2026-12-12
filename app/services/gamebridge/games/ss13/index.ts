@@ -201,7 +201,6 @@ async function pollInstance(
 
 	let players: Player[] = [];
 	if (instanceConfig.commsKey && instanceConfig.hasPlayerList) {
-		let observers = 0;
 		try {
 			const roster = await getPlayerList(host, status.port, instanceConfig.commsKey);
 			players = roster.map((p): Player => ({
@@ -211,11 +210,10 @@ async function pollInstance(
 				isAfk: p.afk === 1,
 				description: p.job ? `(as ${p.job})` : undefined,
 			}));
-			observers = roster.filter(p => p.observing).length;
+			status.observerCount = roster.filter(p => p.observing).length;
 		} catch (error) {
 			log.warn(error, "SS13 playerlist topic query failed");
 		}
-		status.observerCount = observers;
 	}
 
 	const playerListImage =
