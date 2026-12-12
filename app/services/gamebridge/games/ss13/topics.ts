@@ -74,6 +74,7 @@ export type TopicPlayer = {
 	job?: string;
 	headshot?: string;
 	afk?: DmBool;
+	observing: DmBool;
 };
 
 function asString(v: unknown): string | undefined {
@@ -160,5 +161,5 @@ export async function getPlayerList(
 		job: typeof entry.job === "string" ? entry.job : undefined,
 		headshot: typeof entry.headshot === "string" ? entry.headshot : undefined,
 		afk: asDmBool(entry.afk),
-	}));
+		observing: typeof entry.observing === "number" ? entry.observing as DmBool : 0}));
 }

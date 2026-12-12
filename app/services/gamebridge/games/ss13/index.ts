@@ -74,7 +74,7 @@ function buildInstanceContainer(
 
 	desc += `\n:busts_in_silhouette: Player${
 		status.clientCount === 1 ? "" : "s"
-	}: **${status.activePlayers ? `Active: ${status.activePlayers} • ` : ""}Connected: ${status.clientCount}**`;
+	}: **${status.activePlayers ? `Active: ${status.activePlayers} • ` : ""}${status.observerCount > 0 ? `Observing: ${status.observerCount} • ` : ""}Connected: ${status.clientCount}**`;
 	if (status.roundDuration) {
 		const dur = dayjs.duration(status.roundDuration, "seconds");
 		const hours = Math.floor(dur.asHours());
@@ -182,6 +182,7 @@ async function pollInstance(
 		watchdogStatus: dd.status ?? WatchdogStatus.Offline,
 		clientCount: dd.clientCount ?? 0,
 		launchTime: dd.launchTime ?? undefined,
+		observerCount: 0,
 		port: dd.currentPort ?? undefined,
 		revision: dd.activeCompileJob?.revisionInformation?.commitSha,
 	};
@@ -200,6 +201,7 @@ async function pollInstance(
 
 	let players: Player[] = [];
 	if (instanceConfig.commsKey && instanceConfig.hasPlayerList) {
+		let observers = 0;
 		try {
 			const roster = await getPlayerList(host, status.port, instanceConfig.commsKey);
 			players = roster.map((p): Player => ({
@@ -209,9 +211,11 @@ async function pollInstance(
 				isAfk: p.afk === 1,
 				description: p.job ? `(as ${p.job})` : undefined,
 			}));
+			observers = roster.filter(p => p.observing).length;
 		} catch (error) {
 			log.warn(error, "SS13 playerlist topic query failed");
 		}
+		status.observerCount = observers;
 	}
 
 	const playerListImage =

@@ -10,6 +10,7 @@ export type SS13Status = TopicStatus & {
 	watchdogStatus: WatchdogStatus;
 	clientCount: number;
 	launchTime?: string;
+	observerCount: number;
 	port?: number;
 	/** TGS compile-job commit sha - see TopicStatus.gameCommit for the live build's own idea of its commit. */
 	revision?: string;
