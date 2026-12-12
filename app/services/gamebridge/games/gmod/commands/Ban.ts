@@ -113,16 +113,15 @@ export const SlashBanCommand: SlashCommand = {
 				custom_id: "ban_modal",
 				components: [
 					{
-						type: Discord.ComponentType.ActionRow,
-						components: [
+						type: Discord.ComponentType.Label,
+						label: "nickname of the user to ban",
+						component:
 							{
 								type: Discord.ComponentType.TextInput,
-								label: "nickname of the user to ban",
 								style: Discord.TextInputStyle.Short,
 								placeholder: "Mingebag69",
 								custom_id: "nickname_input",
 							},
-						],
 					},
 				],
 			});
