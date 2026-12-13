@@ -164,7 +164,9 @@ async function resolveGitUncached(
 		log.warn({ remote: remote.webUrl }, "git host unavailable, result not cached");
 		return result;
 	}
-	return gitCache.set(remote.webUrl, result);
+
+	gitCache.set(remote.webUrl, result);
+	return result;
 }
 
 async function fetchGithubRepo(
@@ -754,7 +756,7 @@ export async function resolveByName(
 			if (res.status !== 200) continue;
 			// only the title proves anything, the slug is what we searched by
 			if (!wanted.has(compact(res.data.title))) continue;
-			return nameCache.set(cacheKey, {
+			const match: PlatformMatch = {
 				platform: "modrinth",
 				projectId: res.data.id,
 				meta: {
@@ -763,7 +765,9 @@ export async function resolveByName(
 					thumbnail: res.data.icon_url ?? undefined,
 					url: `https://modrinth.com/mod/${res.data.slug}`,
 				},
-			}) as PlatformMatch;
+			};
+			nameCache.set(cacheKey, match);
+			return match;
 		} catch (error) {
 			log.warn({ err: errInfo(error), slug }, "modrinth slug lookup failed");
 		}
@@ -785,7 +789,7 @@ export async function resolveByName(
 				if (res.status !== 200) continue;
 				const mod = (res.data.data ?? []).find(m => wanted.has(compact(m.name)));
 				if (!mod) continue;
-				return nameCache.set(cacheKey, {
+				const match: PlatformMatch = {
 					platform: "curseforge",
 					projectId: mod.id,
 					meta: {
@@ -794,7 +798,9 @@ export async function resolveByName(
 						thumbnail: mod.logo?.thumbnailUrl,
 						url: mod.links.websiteUrl,
 					},
-				}) as PlatformMatch;
+				};
+				nameCache.set(cacheKey, match);
+				return match;
 			} catch (error) {
 				log.warn({ err: errInfo(error), slug }, "curseforge slug lookup failed");
 			}

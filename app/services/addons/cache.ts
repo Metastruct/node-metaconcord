@@ -1,6 +1,6 @@
 /** Minimal in-memory TTL cache; callers decide what to do on miss. */
-export class TTLCache<V> {
-	private readonly entries = new Map<string, { value: V; expires: number }>();
+export class TTLCache<V extends NonNullable<unknown> | null> {
+	private readonly entries = new Map<string, { value: V; expiresAt: number }>();
 	private readonly ttlMs: number;
 
 	constructor(ttlMs: number) {
@@ -9,17 +9,19 @@ export class TTLCache<V> {
 
 	get(key: string): V | undefined {
 		const entry = this.entries.get(key);
-		if (!entry) return;
-		if (entry.expires < Date.now()) {
+		if (!entry)
+			return undefined;
+
+		if (entry.expiresAt <= Date.now()) {
 			this.entries.delete(key);
-			return;
+			return undefined;
 		}
+
 		return entry.value;
 	}
 
-	set(key: string, value: V): V {
-		this.entries.set(key, { value, expires: Date.now() + this.ttlMs });
-		return value;
+	set(key: string, value: V): void {
+		this.entries.set(key, { value, expiresAt: Date.now() + this.ttlMs });
 	}
 
 	has(key: string): boolean {
