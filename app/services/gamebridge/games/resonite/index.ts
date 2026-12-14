@@ -140,7 +140,7 @@ function buildSignature(connection: ResoniteConnection): unknown {
 
 /** Renders every tracked session (or the empty-state card) into the status message. */
 async function renderStatus(bridge: GameBridge): Promise<void> {
-	const connection = bridge.servers.resonite[RESONITE_SERVER_ID];
+	const connection = bridge.servers.resonite.get(RESONITE_SERVER_ID);
 	if (!connection) return;
 	const { containers, files } = renderMessage(connection, {
 		state: connection.disconnected ? "disconnected" : undefined,
@@ -150,7 +150,7 @@ async function renderStatus(bridge: GameBridge): Promise<void> {
 
 /** Drops a tracked session (explicit RemoveSession, or a hasEnded/invalid update) and re-renders. */
 async function removeSession(bridge: GameBridge, sessionId: string): Promise<void> {
-	const connection = bridge.servers.resonite[RESONITE_SERVER_ID];
+	const connection = bridge.servers.resonite.get(RESONITE_SERVER_ID);
 	if (!connection?.sessions.has(sessionId)) return;
 
 	connection.sessions.delete(sessionId);
@@ -160,8 +160,8 @@ async function removeSession(bridge: GameBridge, sessionId: string): Promise<voi
 
 	if (connection.sessions.size === 0) {
 		connection.discord.destroy();
-		if (bridge.servers.resonite[RESONITE_SERVER_ID] === connection) {
-			delete bridge.servers.resonite[RESONITE_SERVER_ID];
+		if (bridge.servers.resonite.get(RESONITE_SERVER_ID) === connection) {
+			bridge.servers.resonite.delete(RESONITE_SERVER_ID);
 		}
 	}
 }
@@ -178,7 +178,7 @@ async function upsertSession(
 ): Promise<boolean> {
 	// RemoveSession tears the connection down once no sessions remain, so a
 	// session starting back up needs a fresh connection created here.
-	const connection = bridge.servers.resonite[RESONITE_SERVER_ID] ?? createConnection(bridge);
+	const connection = bridge.servers.resonite.get(RESONITE_SERVER_ID) ?? createConnection(bridge);
 	if (!connection.discord.ready) return false;
 
 	// A 0-player session could be an idle headless that's still up, or one that
@@ -289,14 +289,16 @@ function updatePresence(connection: ResoniteConnection): void {
 }
 
 function createConnection(bridge: GameBridge): ResoniteConnection {
-	const connection = (bridge.servers.resonite[RESONITE_SERVER_ID] = new ResoniteConnection({
+	const connection = new ResoniteConnection({
 		bridge,
 		serverConfig: {
 			name: "#resonite 🇪🇺",
 			id: RESONITE_SERVER_ID,
 			discordToken: resoniteConfig.discordToken,
 		},
-	}));
+	});
+	bridge.servers.resonite.set(RESONITE_SERVER_ID, connection);
+
 	connection.discord.on("clientReady", async () => {
 		connection.setPresence("idle", {
 			afk: true,
@@ -356,7 +358,7 @@ export function attachResonite(bridge: GameBridge): void {
 	});
 
 	con.onclose(async () => {
-		const connection = bridge.servers.resonite[RESONITE_SERVER_ID];
+		const connection = bridge.servers.resonite.get(RESONITE_SERVER_ID);
 		if (!connection) return;
 		connection.disconnected = true;
 
@@ -374,12 +376,12 @@ export function attachResonite(bridge: GameBridge): void {
 		}
 
 		connection.discord.destroy();
-		if (bridge.servers.resonite[RESONITE_SERVER_ID] === connection) {
-			delete bridge.servers.resonite[RESONITE_SERVER_ID];
+		if (bridge.servers.resonite.get(RESONITE_SERVER_ID) === connection) {
+			bridge.servers.resonite.delete(RESONITE_SERVER_ID);
 		}
 	});
 	con.onreconnected(() => {
-		const connection = bridge.servers.resonite[RESONITE_SERVER_ID];
+		const connection = bridge.servers.resonite.get(RESONITE_SERVER_ID);
 		if (!connection) return;
 		connection.disconnected = false;
 		updatePresence(connection);

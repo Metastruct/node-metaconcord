@@ -24,7 +24,7 @@ const imageToDataURL = async (filePath: PathLike | FileHandle) => {
 export default async function addGameServerStatusAPI(webApp: WebApp): Promise<void> {
 	webApp.app.get("/server-status/:id{/:bruh}", async (req, res) => {
 		const gameBridge = webApp.tryOrFailService("GameBridge");
-		const server = gameBridge.servers.gmod[Number(req.params.id)];
+		const server = gameBridge.servers.gmod.get(Number(req.params.id));
 
 		if (!server) {
 			res.status(404).send("ServerID does not exist");

@@ -54,7 +54,7 @@ const consoleFor = (game: ConsoleGame, id: number): ServerConsole => {
 };
 
 const live = (bridge: GameBridge, game: ConsoleGame, id: number): WsGameConnection | undefined => {
-	const server = bridge.servers[game][id];
+	const server = bridge.servers[game].get(id);
 	return server?.wsConnection?.connected ? server : undefined;
 };
 

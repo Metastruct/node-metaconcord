@@ -39,7 +39,7 @@ export const SlashKickCommand: SlashCommand = {
 		await ctx.deferReply();
 		const bridge = bot.bridge;
 		if (!bridge) return;
-		const server = bridge.servers.gmod[ctx.options.getInteger("server", true)];
+		const server = bridge.servers.gmod.get(ctx.options.getInteger("server", true));
 		if (!server) {
 			await ctx.followUp("That server isn't a GMod server.");
 			return;
@@ -66,7 +66,7 @@ export const SlashKickCommand: SlashCommand = {
 	},
 	async autocomplete(ctx, bot) {
 		const players =
-			bot.bridge?.servers.gmod[ctx.options.getInteger("server") ?? 2]?.status.players;
+			bot.bridge?.servers.gmod.get(ctx.options.getInteger("server") ?? 2)?.status.players;
 		if (!players) {
 			await ctx.respond([]);
 			return;

@@ -24,7 +24,7 @@ export default function redirects(webApp: WebApp): void {
 	webApp.app.get("/join/:label{/:pwd}", async (req, res) => {
 		const label = req.params.label.toLowerCase();
 		const bridge = webApp.tryOrFailService("GameBridge");
-		const server = bridge.servers.gmod.find(
+		const server = bridge.servers.gmod.values().find(
 			s => s?.config.label?.toLowerCase() === label || s?.config.name?.toLowerCase() === label
 		);
 		if (!server) {

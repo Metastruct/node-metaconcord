@@ -57,7 +57,7 @@ export const SlashLuaCommand: SlashCommand = {
 		}
 		await ctx.deferReply();
 		const code = ctx.options.getString("code", true).replaceAll(/```(?:lua\n?)?/g, "");
-		const server = bridge.servers.gmod[ctx.options.getInteger("server", true)];
+		const server = bridge.servers.gmod.get(ctx.options.getInteger("server", true));
 		if (!server) {
 			await ctx.followUp(EphemeralResponse("That server isn't a GMod server."));
 			return;

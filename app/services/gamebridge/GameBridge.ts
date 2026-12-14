@@ -41,16 +41,19 @@ export default class GameBridge extends Service.withDependencies({ hard: ["WebAp
 	override readonly name = "GameBridge";
 
 	webApp!: WebApp;
+
 	/** Each game keeps its own id space, starting at 1 -- ids are only unique within a game. */
-	servers: {
-		gmod: GmodConnection[];
-		minecraft: MinecraftConnection[];
-		resonite: ResoniteConnection[];
-		ss13: SS13Connection[];
-		vrchat: VRChatConnection[];
-	} = { gmod: [], minecraft: [], resonite: [], ss13: [], vrchat: [] };
+	readonly servers = {
+		gmod: new Map<number, GmodConnection>(),
+		minecraft: new Map<number, MinecraftConnection>(),
+		resonite: new Map<number, ResoniteConnection>(),
+		ss13: new Map<number, SS13Connection>(),
+		vrchat: new Map<number, VRChatConnection>(),
+	};
+
 	ready: boolean = false;
 	events = new EventEmitter<GameBridgeEvents>();
+
 	/**
 	 * Stats ring buffers keyed by "<game>:<id>". Kept here rather than on the
 	 * connection objects, which are recreated on every websocket reconnect.

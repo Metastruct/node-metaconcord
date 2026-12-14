@@ -216,14 +216,16 @@ export function attachVRChat(bridge: GameBridge): void {
 		},
 	});
 
-	const connection = (bridge.servers.vrchat[VRCHAT_SERVER_ID] = new VRChatConnection({
+	const connection = new VRChatConnection({
 		bridge,
 		serverConfig: {
 			name: "#vrchat 🇪🇺",
 			id: VRCHAT_SERVER_ID,
 			discordToken: config.discordToken,
 		},
-	}));
+	});
+
+	bridge.servers.vrchat.set(VRCHAT_SERVER_ID, connection);
 
 	vrchat
 		.getGroup({ path: { groupId: config.groupId } })

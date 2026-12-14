@@ -28,7 +28,7 @@ export default async function changeGamemodeAPI(webApp: WebApp): Promise<void> {
 			return;
 		}
 
-		const server = bot.bridge.servers.gmod[id];
+		const server = bot.bridge.servers.gmod.get(id);
 		if (!server) {
 			res.sendStatus(404);
 			return;

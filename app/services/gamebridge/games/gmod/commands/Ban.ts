@@ -20,7 +20,7 @@ const Ban = async (
 	const bridge = bot.bridge;
 	if (!bridge) return;
 	const selectedServer = ctx.options.getInteger("server") ?? 2;
-	const server = bridge.servers.gmod[selectedServer];
+	const server = bridge.servers.gmod.get(selectedServer);
 	if (!server) {
 		await ctx.followUp("That server isn't a GMod server.");
 		return;
@@ -137,7 +137,7 @@ export const SlashBanCommand: SlashCommand = {
 		const focused = ctx.options.getFocused(true);
 		switch (focused.name) {
 			case "gamemode": {
-				const server = bot.bridge?.servers.gmod[ctx.options.getInteger("server") ?? 2];
+				const server = bot.bridge?.servers.gmod.get(ctx.options.getInteger("server") ?? 2);
 				const gamemodes = server?.gamemodes?.map(name => {
 					return { name: name, value: name };
 				});
@@ -146,7 +146,7 @@ export const SlashBanCommand: SlashCommand = {
 			}
 			case "steamid": {
 				const players =
-					bot.bridge?.servers.gmod[ctx.options.getInteger("server") ?? 2]?.status.players;
+					bot.bridge?.servers.gmod.get(ctx.options.getInteger("server") ?? 2)?.status.players;
 				if (!players) {
 					await ctx.respond([]);
 					return;

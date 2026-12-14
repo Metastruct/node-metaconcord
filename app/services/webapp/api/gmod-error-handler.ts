@@ -146,16 +146,15 @@ export default async function gmodErrorHandlerAPI(webApp: WebApp): Promise<void>
 		let player: GmodPlayer | undefined;
 		if (server) {
 			// ip matched so it HAS to exist
-			gameserver = gameBridge.servers.gmod.find(s =>
+			gameserver = gameBridge.servers.gmod.values().find(s =>
 				s && (Array.isArray(s.config.ip) ? s.config.ip.includes(ip) : s.config.ip === ip)
 			);
 		} else {
-			const allplayers = gameBridge.servers.gmod.reduce(
-				(ps, cs) => ps.concat(cs.status.players),
-				new Array<GmodPlayer>()
-			);
+			const allplayers = gameBridge.servers.gmod.values().flatMap(
+				server => server.status.players
+			).toArray();
 			player = allplayers.find(pl => pl.ip.split(":", 1)[0] === ip); // idk if you can combine that into one call
-			gameserver = gameBridge.servers.gmod.find(srv =>
+			gameserver = gameBridge.servers.gmod.values().find(srv =>
 				srv?.status.players.includes(player!)
 			);
 		}

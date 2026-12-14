@@ -1,6 +1,6 @@
 import * as Discord from "discord.js";
 
-import type GmodConnection from "#/app/services/gamebridge/games/gmod/GmodConnection.ts";
+import GmodConnection from "#/app/services/gamebridge/games/gmod/GmodConnection.ts";
 import { EphemeralResponse, type SlashCommand } from "#/extensions/discord.ts";
 // order matters for the menu
 const VALID_GSERV_COMMANDS: Array<[string, string]> = [
@@ -52,12 +52,13 @@ export const SlashGservCommand: SlashCommand = {
 						type: Discord.ComponentType.StringSelect,
 						custom_id: "server",
 						placeholder: "Select a server (runs on all if not selected)",
-						options: bridge.servers.gmod
-							.filter((s): s is GmodConnection => !!s)
+						options: bridge.servers.gmod.values()
+							.filter(s => s instanceof GmodConnection)
 							.map(s => ({
 								label: s.config.name,
 								value: String(s.config.id),
-							})),
+							}))
+							.toArray(),
 						min_values: 0,
 						max_values: 1,
 						required: false,
@@ -90,8 +91,8 @@ export const SlashGservCommand: SlashCommand = {
 		}
 
 		const targetServers = serverId
-			? [bridge.servers.gmod[Number(serverId)]]
-			: bridge.servers.gmod;
+			? [bridge.servers.gmod.get(Number(serverId))]
+			: bridge.servers.gmod.values().toArray();
 
 		const reply = await modalSubmit.deferReply({ withResponse: true });
 		const messageID =
@@ -99,7 +100,7 @@ export const SlashGservCommand: SlashCommand = {
 
 		await Promise.all(
 			targetServers
-				.filter((s): s is GmodConnection => !!s)
+				.filter(s => s instanceof GmodConnection)
 				.map(async gameServer => {
 					const gSDiscord = gameServer.discord;
 					const channel = gSDiscord.channels.cache.get(

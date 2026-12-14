@@ -2,9 +2,7 @@ import type { request as WebSocketRequest } from "websocket";
 
 import type GameBridge from "../../GameBridge.ts";
 import type {
-	ConnectionStatus,
-	default as GameConnection,
-	GameConnectionConfig,
+	ConnectionStatus, GameConnectionConfig,
 	Player,
 } from "../../GameConnection.ts";
 import GameSocketConnection from "../../GameSocketConnection.ts";
@@ -73,7 +71,7 @@ export default class GmodConnection extends GameSocketConnection {
 		await StatusPayload.handle({ name: "StatusPayload", data: {} }, this);
 	}
 
-	protected get ownServerList(): GameConnection[] {
+	protected get ownServerList() {
 		return this.bridge.servers.gmod;
 	}
 

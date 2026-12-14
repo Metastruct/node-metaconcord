@@ -228,7 +228,7 @@ export function attachSS13(bridge: GameBridge): void {
 
 	const poll = async () => {
 		if (!connection) {
-			connection = bridge.servers.ss13[SS13_SERVER_ID] = new SS13Connection({
+			connection = new SS13Connection({
 				bridge,
 				serverConfig: {
 					name: "#ss13 🇪🇺",
@@ -237,6 +237,7 @@ export function attachSS13(bridge: GameBridge): void {
 					backgroundImage: config.backgroundImage,
 				},
 			});
+			bridge.servers.ss13.set(SS13_SERVER_ID, connection);
 		}
 		const conn = connection;
 
@@ -282,7 +283,7 @@ export function attachSS13(bridge: GameBridge): void {
 	setInterval(poll, POLL_INTERVAL_MS);
 
 	bridge.events.on("githubPush", async payload => {
-		const conn = bridge.servers.ss13[SS13_SERVER_ID];
+		const conn = bridge.servers.ss13.get(SS13_SERVER_ID);
 		if (!conn) return;
 
 		for (const instanceConfig of config.instances as SS13InstanceConfig[]) {

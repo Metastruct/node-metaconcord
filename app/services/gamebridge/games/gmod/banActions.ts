@@ -42,9 +42,9 @@ const isUsable = (server?: GmodConnection): boolean =>
  * Prefers the given id so the Discord commands keep their explicit server choice.
  */
 export const pickGmodServer = (bridge: GameBridge, preferId = 2): GmodConnection | undefined => {
-	const preferred = bridge.servers.gmod[preferId];
+	const preferred = bridge.servers.gmod.get(preferId);
 	if (isUsable(preferred)) return preferred;
-	return Object.values(bridge.servers.gmod).find(isUsable);
+	return bridge.servers.gmod.values().find(isUsable);
 };
 
 /** undefined when the server never answered, false when banni refused. */

@@ -1,7 +1,6 @@
 import type { request as WebSocketRequest } from "websocket";
 
 import type GameBridge from "../../GameBridge.ts";
-import type GameConnection from "../../GameConnection.ts";
 import type { GameConnectionConfig } from "../../GameConnection.ts";
 import GameSocketConnection from "../../GameSocketConnection.ts";
 import { attachHandlers } from "./handlers/index.ts";
@@ -48,7 +47,7 @@ export default class MinecraftConnection extends GameSocketConnection {
 		await StatusPayload.postDisconnected(this);
 	}
 
-	protected get ownServerList(): GameConnection[] {
+	protected get ownServerList() {
 		return this.bridge.servers.minecraft;
 	}
 }

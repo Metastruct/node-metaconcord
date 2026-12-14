@@ -45,7 +45,7 @@ export const SlashRconCommand: SlashCommand = {
 		}
 		await ctx.deferReply();
 		const command = ctx.options.getString("command", true);
-		const server = bridge.servers.gmod[ctx.options.getInteger("server", true)];
+		const server = bridge.servers.gmod.get(ctx.options.getInteger("server", true));
 		if (!server) {
 			await ctx.followUp(EphemeralResponse("That server isn't a GMod server."));
 			return;

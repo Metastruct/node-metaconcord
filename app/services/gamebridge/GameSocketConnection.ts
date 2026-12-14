@@ -84,8 +84,8 @@ export default abstract class GameSocketConnection extends GameConnection {
 			this.discord.destroy();
 			log.info(`'${this.config.name}' Game Server disconnected - [${code}] ${desc}`);
 			const ownServerList = this.ownServerList;
-			if (ownServerList[this.config.id] === this) {
-				delete ownServerList[this.config.id];
+			if (ownServerList.get(this.config.id) === this) {
+				ownServerList.delete(this.config.id);
 			}
 		});
 
@@ -116,7 +116,7 @@ export default abstract class GameSocketConnection extends GameConnection {
 	protected abstract postDisconnected(): Promise<void>;
 
 	/** This connection's own `bridge.servers.<game>` array, used to remove itself on disconnect. */
-	protected abstract get ownServerList(): GameConnection[];
+	protected abstract get ownServerList(): Map<number, GameConnection>;
 
 	/** Optional hook for games that reply to the addon over the socket on a malformed payload. */
 	protected onMalformedPayload?(err: unknown): void;

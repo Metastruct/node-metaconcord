@@ -165,7 +165,7 @@ class BridgeConsoleSession extends ConsoleSession {
 		// the hub streams from the moment a server connects, so a viewer joins
 		// mid-stream and gets the scrollback the site would otherwise not have
 		if (backlog.length > 0) this.send({ type: "log", lines: backlog, replay: true });
-		if (!this.bridge.servers[this.server.game][this.server.id]?.wsConnection?.connected) {
+		if (!this.bridge.servers[this.server.game].get(this.server.id)?.wsConnection?.connected) {
 			this.send({ type: "meta", text: "server not connected, waiting" });
 		}
 		log.info(`console opened on '${this.server.name}' by ${this.user.login}`);
@@ -186,7 +186,7 @@ class BridgeConsoleSession extends ConsoleSession {
 	protected override runGserv(command: unknown): void {
 		if (typeof command !== "string" || !GSERV_ACTIONS.includes(command as never)) return;
 		if (this.gservRunning || this.server.game !== "gmod") return;
-		const server = this.bridge.servers.gmod[this.server.id];
+		const server = this.bridge.servers.gmod.get(this.server.id);
 		if (!server) return;
 
 		this.gservRunning = true;
@@ -239,8 +239,8 @@ export default function consoleAPI(webApp: WebApp): void {
 
 	const liveConnection = (server: HostedServer) =>
 		server.game === "gmod"
-			? bridge().servers.gmod[server.id]
-			: bridge().servers.minecraft[server.id];
+			? bridge().servers.gmod.get(server.id)
+			: bridge().servers.minecraft.get(server.id);
 
 	const isConnected = (server: HostedServer) => !!liveConnection(server)?.wsConnection?.connected;
 
@@ -277,7 +277,7 @@ export default function consoleAPI(webApp: WebApp): void {
 		const stats = { current, history: history.toArray() };
 
 		if (server.game === "gmod") {
-			const conn = bridge().servers.gmod[server.id];
+			const conn = bridge().servers.gmod.get(server.id);
 			res.json({
 				connected,
 				game: server.game,
@@ -290,7 +290,7 @@ export default function consoleAPI(webApp: WebApp): void {
 			return;
 		}
 
-		const conn = bridge().servers.minecraft[server.id];
+		const conn = bridge().servers.minecraft.get(server.id);
 		res.json({
 			connected,
 			game: server.game,

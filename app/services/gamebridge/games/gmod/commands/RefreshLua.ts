@@ -1,6 +1,6 @@
 import * as Discord from "discord.js";
 
-import type GmodConnection from "#/app/services/gamebridge/games/gmod/GmodConnection.ts";
+import GmodConnection from "#/app/services/gamebridge/games/gmod/GmodConnection.ts";
 import { EphemeralResponse, type SlashCommand } from "#/extensions/discord.ts";
 
 import servers from "#config/gmod.servers.json" with { type: "json" };
@@ -47,16 +47,18 @@ export const SlashRefreshLuaCommand: SlashCommand = {
 			filePaths.map(f => `RefreshLua([[${f}]])`).join("\n");
 
 		const serverId = ctx.options.getInteger("server");
-		const where = serverId
-			? [bridge.servers.gmod[serverId]].filter((s): s is GmodConnection => !!s)
-			: bridge.servers.gmod.filter((s): s is GmodConnection => !!s);
+		const server = serverId ? bridge.servers.gmod.get(serverId) : undefined;
 
-		await ctx.deferReply();
-
-		if (where.length === 0) {
+		if (serverId && !server) {
 			await ctx.editReply("That server isn't a GMod server.");
 			return;
 		}
+
+		const where = server
+			? [server]
+			: bridge.servers.gmod.values().filter(s => s instanceof GmodConnection).toArray();
+
+		await ctx.deferReply();
 
 		try {
 			const results = await Promise.all(

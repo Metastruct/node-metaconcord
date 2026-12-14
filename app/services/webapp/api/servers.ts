@@ -97,8 +97,8 @@ export default async function serversAPI(webApp: WebApp): Promise<void> {
 
 		// gmod
 		const gmod: ServerEntry[] = [];
-		for (const server of Object.values(bridge.servers.gmod)) {
-			if (!server || server.disconnected || !server.wsConnection?.connected) continue;
+		for (const server of bridge.servers.gmod.values()) {
+			if (server.disconnected || !server.wsConnection?.connected) continue;
 			const { config } = server;
 			const sandbox = server.gamemode?.folderName?.toLowerCase().includes("sandbox");
 			gmod.push({
@@ -131,8 +131,8 @@ export default async function serversAPI(webApp: WebApp): Promise<void> {
 
 		// minecraft
 		const minecraft: ServerEntry[] = [];
-		for (const server of Object.values(bridge.servers.minecraft)) {
-			if (!server || server.disconnected || !server.wsConnection?.connected) continue;
+		for (const server of bridge.servers.minecraft.values()) {
+			if (server.disconnected || !server.wsConnection?.connected) continue;
 			const { config, lastStatus } = server;
 			minecraft.push({
 				id: config.id,
@@ -162,8 +162,7 @@ export default async function serversAPI(webApp: WebApp): Promise<void> {
 
 		// ss13: one instance per online TGS instance (a single connection can host several)
 		const ss13: ServerEntry[] = [];
-		for (const server of Object.values(bridge.servers.ss13)) {
-			if (!server) continue;
+		for (const server of bridge.servers.ss13.values()) {
 			const host = new URL(ss13Config.baseUrl).hostname;
 			for (const [instanceId, { name, status, players, backgroundImage }] of server.instances) {
 				const extra: Record<string, string> = {};
@@ -193,8 +192,8 @@ export default async function serversAPI(webApp: WebApp): Promise<void> {
 
 		// resonite: one instance per active session (a single connection can host several)
 		const resonite: ServerEntry[] = [];
-		for (const server of Object.values(bridge.servers.resonite)) {
-			if (!server || server.disconnected) continue;
+		for (const server of bridge.servers.resonite.values()) {
+			if (server.disconnected) continue;
 			for (const { session, backgroundImage, players } of server.sessions.values()) {
 				if (session.hasEnded) continue;
 				resonite.push({
@@ -231,8 +230,8 @@ export default async function serversAPI(webApp: WebApp): Promise<void> {
 		// `players` holds only the bot's friends seen in the instance; `playerCount`
 		// stays the instance's real member count.
 		const vrchat: ServerEntry[] = [];
-		for (const server of Object.values(bridge.servers.vrchat)) {
-			if (!server || server.disconnected || !server.lastInstances) continue;
+		for (const server of bridge.servers.vrchat.values()) {
+			if (server.disconnected || !server.lastInstances) continue;
 			for (const instance of server.lastInstances) {
 				const players = server.rosters.get(instance.location)?.players ?? [];
 				vrchat.push({

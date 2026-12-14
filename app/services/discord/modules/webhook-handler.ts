@@ -1199,7 +1199,10 @@ export default async function WebhookHandlerLoader(bot: DiscordBot): Promise<voi
 	bot.discord.on("interactionCreate", async (ctx: Discord.Interaction<Discord.CacheType>) => {
 		if (!ctx.member || !ctx.isButton()) return;
 		const [action, override] = ctx.customId.split("_", 2);
-		const where = bridge.servers.gmod.filter(server => override ? override.split(",").includes(server.config.id.toString()) : Boolean(server));
+		const where = bridge.servers.gmod
+			.values()
+			.filter(server => override ? override.split(",").includes(server.config.id.toString()) : Boolean(server))
+			.toArray();
 
 		const allowed = (ctx.member.roles as Discord.GuildMemberRoleManager).cache.some(x =>
 			allowedRoles.has(x.id)
@@ -1235,7 +1238,7 @@ export default async function WebhookHandlerLoader(bot: DiscordBot): Promise<voi
 					.then(() => {
 						ctx.editReply(
 							`<@${ctx.user.id}> successfully updated ${
-								where.length === bridge.servers.gmod.length - 1 // 0 = empty
+								where.length === bridge.servers.gmod.size
 									? "all servers"
 									: where
 										.map(s =>
@@ -1370,7 +1373,7 @@ export default async function WebhookHandlerLoader(bot: DiscordBot): Promise<voi
 					.then(() => {
 						ctx.editReply(
 							`<@${ctx.user.id}> successfully updated ${
-								where.length === bridge.servers.gmod.length - 1 // 0 = empty
+								where.length === bridge.servers.gmod.size
 									? "all servers"
 									: where
 										.map(s =>

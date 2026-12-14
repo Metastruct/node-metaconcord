@@ -26,7 +26,7 @@ export function attachWsGame<
 	router: WsRouter;
 	path: string;
 	servers: TConfig[];
-	ownServerList: TConn[];
+	ownServerList: Map<number, TConn>;
 	create: (args: { req: WebSocketRequest; bridge: GameBridge; serverConfig: TConfig }) => TConn;
 }): void {
 	opts.router.route(opts.path, req => {
@@ -60,16 +60,16 @@ export function attachWsGame<
 			return;
 		}
 
-		const existing = opts.ownServerList[serverConfig.id];
+		const existing = opts.ownServerList.get(serverConfig.id);
 		if (existing) {
 			log.info(`'${serverConfig.name}' is reconnecting, dropping previous connection.`);
 			existing.wsConnection?.close();
 		}
 
-		opts.ownServerList[serverConfig.id] = opts.create({
+		opts.ownServerList.set(serverConfig.id, opts.create({
 			req,
 			bridge: opts.bridge,
 			serverConfig,
-		});
+		}));
 	});
 }

@@ -38,7 +38,7 @@ export const SlashUnBanCommand: SlashCommand = {
 	async execute(ctx, bot) {
 		const bridge = bot.bridge;
 		await ctx.deferReply();
-		const server = bridge.servers.gmod[ctx.options.getInteger("server") ?? 2];
+		const server = bridge.servers.gmod.get(ctx.options.getInteger("server") ?? 2);
 		if (!server) {
 			await ctx.editReply("That server isn't a GMod server.");
 			return;
