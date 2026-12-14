@@ -1,18 +1,26 @@
 import { extname } from "node:path";
-import { ESLintUtils } from "@typescript-eslint/utils";
+import {
+	AST_NODE_TYPES,
+	ESLintUtils,
+	type TSESLint,
+	type TSESTree,
+} from "@typescript-eslint/utils";
+import type { Node, Type } from "typescript";
 
 /* eslint-disable unicorn/no-useless-recursion */
 
-function unwrap(node) {
+type MessageIds = "unexecuted" | "awaitedBuilder";
+
+function unwrap(node: TSESTree.Expression): TSESTree.Expression {
 	switch (node.type) {
-		case "TSAsExpression":
-		case "TSTypeAssertion":
-		case "TSNonNullExpression":
-		case "TSSatisfiesExpression":
-		case "ChainExpression":
+		case AST_NODE_TYPES.TSAsExpression:
+		case AST_NODE_TYPES.TSTypeAssertion:
+		case AST_NODE_TYPES.TSNonNullExpression:
+		case AST_NODE_TYPES.TSSatisfiesExpression:
+		case AST_NODE_TYPES.ChainExpression:
 			return unwrap(node.expression);
 
-		case "UnaryExpression":
+		case AST_NODE_TYPES.UnaryExpression:
 			return node.operator === "void" ? unwrap(node.argument) : node;
 
 		default:
@@ -20,9 +28,8 @@ function unwrap(node) {
 	}
 }
 
-const typescriptExtensions = new Set([".ts", ".tsx", ".mts", ".cts"]);
+const typescriptExtensions: ReadonlySet<string> = new Set([".ts", ".tsx", ".mts", ".cts"]);
 
-/** @type {import('eslint').Rule.RuleModule} */
 export default {
 	meta: {
 		type: "problem",
@@ -33,10 +40,10 @@ export default {
 		messages: {
 			unexecuted:
 				"This query has not been executed. Call .execute(), " +
-        		".executeTakeFirst(), or another execution method.",
+                ".executeTakeFirst(), or another execution method.",
 			awaitedBuilder:
 				"Awaiting a query builder does not execute it. " +
-        		"Call an execution method before awaiting it.",
+                "Call an execution method before awaiting it.",
 		},
 	},
 
@@ -50,7 +57,11 @@ export default {
 		const services = ESLintUtils.getParserServices(context);
 		const checker = services.program.getTypeChecker();
 
-		function hasMethod(type, name, location) {
+		function hasMethod(
+			type: Type,
+			name: string,
+			location: Node,
+		): boolean {
 			const property = checker.getPropertyOfType(type, name);
 
 			if (!property) {
@@ -65,7 +76,10 @@ export default {
 			return propertyType.getCallSignatures().length > 0;
 		}
 
-		function isQueryBuilderType(type, location) {
+		function isQueryBuilderType(
+			type: Type,
+			location: Node,
+		): boolean {
 			// Treat a union as a potential query builder if any branch is one.
 			if (type.isUnion()) {
 				return type.types.some((member) =>
@@ -87,7 +101,7 @@ export default {
 			);
 		}
 
-		function isQueryBuilder(node) {
+		function isQueryBuilder(node: TSESTree.Expression): boolean {
 			const tsNode = services.esTreeNodeToTSNodeMap.get(node);
 			const type = checker.getTypeAtLocation(tsNode);
 
@@ -99,7 +113,7 @@ export default {
 				const expression = unwrap(node.expression);
 
 				// Handled by the AwaitExpression visitor.
-				if (expression.type === "AwaitExpression") {
+				if (expression.type === AST_NODE_TYPES.AwaitExpression) {
 					return;
 				}
 
@@ -123,4 +137,4 @@ export default {
 			},
 		};
 	},
-};
+} satisfies TSESLint.RuleModule<MessageIds, []>;

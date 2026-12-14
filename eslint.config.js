@@ -8,7 +8,7 @@ import unicorn from "eslint-plugin-unicorn";
 import globals from "globals";
 import { configs as tsConfigs, parser as tsParser, plugin as tsPlugin } from "typescript-eslint";
 
-import local from "./eslint-rules/local.js";
+import local from "./eslint-rules/local.ts";
 
 export default defineConfig([
 	{
