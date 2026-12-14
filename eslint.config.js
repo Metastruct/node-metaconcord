@@ -54,7 +54,6 @@ export default defineConfig([
 			//#region Disabled Rules
 
 			// Disabled for now, maybe they can be enabled some time?
-			"@typescript-eslint/no-array-delete": "off", // Only used for GameBridge.servers.
 			"@typescript-eslint/no-unsafe-return": "off", // RemoteDB is untyped.
 			"unicorn/consistent-boolean-name": "off", // Generally cool, but could be some work to figure out if the changes would be visible externally (via APIs?)
 			"unicorn/consistent-class-member-order": "off", // Could be a good idea, but it's a bit of work.
