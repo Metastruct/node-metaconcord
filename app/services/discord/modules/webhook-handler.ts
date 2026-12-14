@@ -1201,7 +1201,7 @@ export default async function WebhookHandlerLoader(bot: DiscordBot): Promise<voi
 		const [action, override] = ctx.customId.split("_", 2);
 		const where = bridge.servers.gmod
 			.values()
-			.filter(server => override ? override.split(",").includes(server.config.id.toString()) : Boolean(server))
+			.filter(server => override ? override.split(",").includes(String(server.config.id)) : Boolean(server))
 			.toArray();
 
 		const allowed = (ctx.member.roles as Discord.GuildMemberRoleManager).cache.some(x =>

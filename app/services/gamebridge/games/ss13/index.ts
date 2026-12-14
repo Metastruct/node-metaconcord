@@ -78,7 +78,7 @@ function buildInstanceContainer(
 	if (status.roundDuration) {
 		const dur = dayjs.duration(status.roundDuration, "seconds");
 		const hours = Math.floor(dur.asHours());
-		desc += `\n:hourglass_flowing_sand: Round Time: \`${hours.toString().padStart(2, "0")}:${dur.format("mm:ss")}\``;
+		desc += `\n:hourglass_flowing_sand: Round Time: \`${String(hours).padStart(2, "0")}:${dur.format("mm:ss")}\``;
 	}
 
 	if (status.securityLevel) {

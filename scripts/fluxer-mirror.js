@@ -499,7 +499,7 @@ if (everyone) {
 	const permissions =
 		BigInt(mask(everyone.permissions)) |
 		(BigInt(fluxerEveryone?.permissions ?? 0) & viewChannelMembers);
-	const body = { color: everyone.color, permissions: permissions.toString() };
+	const body = { color: everyone.color, permissions: String(permissions) };
 	if (dryRun) step(`PATCH @everyone ${JSON.stringify(body)}`);
 	else {
 		await fluxerApi("PATCH", `/guilds/${FLUXER_GUILD}/roles/${FLUXER_EVERYONE}`, body);

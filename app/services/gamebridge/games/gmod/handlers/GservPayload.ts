@@ -77,7 +77,7 @@ export default class GservPayload extends Payload {
 			return { ok: false, output: "", error: "server not connected" };
 		}
 
-		const identifier = (this.nextId++).toString();
+		const identifier = String(this.nextId++);
 		const result = new Promise<GservResult>(resolve => {
 			this.runs.set(identifier, {
 				onChunk,

@@ -356,7 +356,7 @@ async function fetchReadme(
 	remote: GitRemote,
 	subpath: string | undefined,
 	ref: string | undefined,
-	rootPath: string | undefined,
+	rootPath: string = "README.md",
 	github?: GithubClient
 ): Promise<string | undefined> {
 	if (remote.host === "github") {
@@ -386,7 +386,7 @@ async function fetchReadme(
 
 	if (remote.host === "gitlab") {
 		// Only the repo root reports its readme name, a sub-addon has to be guessed at.
-		const path = subpath ? `${subpath}/README.md` : (rootPath ?? "README.md");
+		const path = subpath ? `${subpath}/README.md` : rootPath;
 		const res = await axios.get<string>(
 			`https://${remote.hostname}/api/v4/projects/${encodeURIComponent(remote.path)}/repository/files/${encodeURIComponent(path)}/raw`,
 			{

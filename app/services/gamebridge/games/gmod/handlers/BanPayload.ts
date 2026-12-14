@@ -71,7 +71,7 @@ export default class BanPayload extends Payload {
 		embed.addFields(f("Reason", reason.slice(0, 1900)));
 		embed.addFields(f("Gamemode", gamemode));
 		if (pastBans?.numbans) {
-			embed.addFields(f("Past Bans", pastBans.numbans.toString()));
+			embed.addFields(f("Past Bans", String(pastBans.numbans)));
 		}
 		embed.addFields(
 			f(

@@ -34,7 +34,7 @@ export default class RconPayload extends Payload {
 		server: GmodConnection,
 		runner: string
 	): Promise<RconRequest> {
-		const identifier = (this.callbackId++).toString();
+		const identifier = String(this.callbackId++);
 		const payload: RconResponse = {
 			isLua: true,
 			code: code,

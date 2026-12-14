@@ -132,7 +132,7 @@ export default class VoteKickPayload extends Payload {
 			const remoteDB = bridge.tryOrFailService("RemoteDB");
 			const votekickCount = await this.incrementVotekickCount(offenderSteamId64, remoteDB);
 			if (votekickCount > 0) {
-				embed.addFields(f("Total Votekick Amount", votekickCount.toString()));
+				embed.addFields(f("Total Votekick Amount", String(votekickCount)));
 			}
 		}
 

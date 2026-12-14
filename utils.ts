@@ -83,7 +83,7 @@ export function errToMessage(err: unknown) {
 export const jsonKysleify = (value: unknown, space?: number): string =>
 	JSON.stringify(
 		value,
-		(_key, replaced: unknown) => (typeof replaced === "bigint" ? replaced.toString() : replaced),
+		(_key, replaced: unknown) => (typeof replaced === "bigint" ? String(replaced) : replaced),
 		space
 	);
 
@@ -103,7 +103,7 @@ export const luaString = (value: string): string =>
 	`"${value.replaceAll(
 		LUA_UNSAFE,
 		// eslint-disable-next-line unicorn/prefer-code-point
-		c => LUA_ESCAPES[c] ?? `\\${c.charCodeAt(0).toString().padStart(3, "0")}`
+		c => LUA_ESCAPES[c] ?? `\\${String(c.charCodeAt(0)).padStart(3, "0")}`
 	)}"`;
 
 export const luaStringOrNil = (value?: string | null): string =>

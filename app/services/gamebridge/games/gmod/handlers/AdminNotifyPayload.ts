@@ -252,7 +252,7 @@ export default class AdminNotifyPayload extends Payload {
 
 			if (this.reportCache[reportedSteamId64] > 0) {
 				embed.addFields(
-					f("Total Report Amount", this.reportCache[reportedSteamId64].toString())
+					f("Total Report Amount", String(this.reportCache[reportedSteamId64]))
 				);
 			}
 		}

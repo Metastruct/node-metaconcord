@@ -6,7 +6,7 @@ export const MenuWhyRoleCommand: MenuCommand = {
 	options: {
 		name: "Perma-Role reason",
 		type: Discord.ApplicationCommandType.User,
-		default_member_permissions: Discord.PermissionsBitField.Flags.ManageRoles.toString(),
+		default_member_permissions: String(Discord.PermissionsBitField.Flags.ManageRoles),
 	},
 	execute: async (ctx, bot) => {
 		const { permaRoles } = bot.getService("Data");
@@ -23,8 +23,7 @@ export const MenuWhyRoleCommand: MenuCommand = {
 				let content = "";
 				for (const [roleId, data] of Object.entries(roles)) {
 					content +=
-						`<@&${roleId}> added by <@${data.adderId}> <t:${data.timeStamp
-							.toString()
+						`<@&${roleId}> added by <@${data.adderId}> <t:${String(data.timeStamp)
 							.slice(0, 10)}:R>${Object.entries(roles).length > 1 ? "\n" : ""}`;
 				}
 				await ctx.reply(EphemeralResponse(content));

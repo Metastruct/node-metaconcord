@@ -26,8 +26,8 @@ const toDiscordSafeAnsi = (text: string) =>
 		return "\u{1B}[0m"; // unsupported reset variants (22/24/39/49/...) -> full reset
 	});
 
-const format = (input: unknown, options?: InspectOptions) =>
-	toDiscordSafeAnsi(inspect(input, options ?? DEFAULT_INSPECT_OPTIONS)).replaceAll(
+const format = (input: unknown, options: InspectOptions = DEFAULT_INSPECT_OPTIONS) =>
+	toDiscordSafeAnsi(inspect(input, options)).replaceAll(
 		"```",
 		"\u{200B}`\u{200B}`\u{200B}`"
 	);
@@ -233,7 +233,7 @@ export default function LoggingLoader(bot: DiscordBot): void {
 			.setTimestamp(Date.now());
 		if (user.joinedTimestamp)
 			embed.addFields(
-				f("Member since", `<t:${user.joinedTimestamp.toString().slice(0, 10)}:D>`)
+				f("Member since", `<t:${String(user.joinedTimestamp).slice(0, 10)}:D>`)
 			);
 		await logChannel.send({ embeds: [embed] }).catch(() => {});
 	});
