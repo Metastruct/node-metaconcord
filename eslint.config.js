@@ -3,7 +3,6 @@ import stylistic from "@stylistic/eslint-plugin";
 import { defineConfig } from "eslint/config";
 import packageJson from "eslint-package-json";
 import { importX } from "eslint-plugin-import-x";
-import simpleImportSort from "eslint-plugin-simple-import-sort";
 import unicorn from "eslint-plugin-unicorn";
 import globals from "globals";
 import { configs as tsConfigs, parser as tsParser, plugin as tsPlugin } from "typescript-eslint";
@@ -39,7 +38,6 @@ export default defineConfig([
 			stylistic,
 			eslintJs,
 			"@typescript-eslint": tsPlugin,
-			"simple-import-sort": simpleImportSort,
 			"import-x": importX,
 			local,
 		},
@@ -47,6 +45,7 @@ export default defineConfig([
 			"eslintJs/recommended",
 			"@typescript-eslint/recommended-type-checked",
 			"unicorn/recommended",
+			"import-x/recommended",
 		],
 		rules: {
 			"local/no-unexecuted-query": "error",
@@ -169,35 +168,6 @@ export default defineConfig([
 
 			"import-x/consistent-type-specifier-style": [ "error", "prefer-top-level-if-only-type-imports" ],
 
-			"simple-import-sort/imports": [
-				"error",
-				{
-					"groups": [[
-						// Side effect imports.
-						"^\\u0000",
-						// Node.js builtins prefixed with `node:`.
-						"^node:",
-						// Packages.
-						// Things that start with a letter (or digit or underscore), or `@`/`#` followed by a letter.
-						"^@?\\w",
-					],
-					[
-						// Absolute imports.
-						"^#",
-						"^#/",
-						// All other imports; Anything not matched in another group.
-						"^",
-						// Relative imports.
-						// Anything that starts with a dot.
-						"^\\.",
-					],
-					[
-						// Config imports.
-						"^#config",
-					],
-					]},
-			],
-
 			"unicorn/expiring-todo-comments": [
 				"warn",
 				{
@@ -246,6 +216,39 @@ export default defineConfig([
 			//#region Stylistic Rules
 
 			// These are all only used for aesthetics and formatting.
+
+			"import-x/newline-after-import": "error",
+
+			"import-x/order": [
+				"error",
+				{
+					groups: [
+						["builtin", "external"],
+						["internal", "unknown", "parent", "sibling", "index"],
+					],
+
+					pathGroups: [
+						{
+							pattern: "#config{,/**}",
+							group: "index",
+							position: "after",
+						},
+						{
+							pattern: "#*{,/**}",
+							group: "internal",
+						},
+					],
+
+					pathGroupsExcludedImportTypes: ["builtin", "object"],
+
+					"newlines-between": "always",
+
+					alphabetize: {
+						order: "asc",
+						caseInsensitive: true,
+					},
+				},
+			],
 
 			"stylistic/indent": [
 				"error",
