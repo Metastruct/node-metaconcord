@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { AddonURIs } from "#utils";
 import { isStackMatchGroups, megaRex, SuperReplacer } from "#/app/services/webapp/api/gmod-error-handler.ts";
+import { AddonURIs } from "#utils";
 
 // -----------------------------------------------------------------------------
 // Deterministic test fixtures

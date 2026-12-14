@@ -1,9 +1,9 @@
 import * as Discord from "discord.js";
 import SteamID from "steamid";
 
+import type GmodConnection from "#/app/services/gamebridge/games/gmod/GmodConnection.ts";
 import { logger } from "#lib/logger";
 import { f } from "#utils";
-import type GmodConnection from "#/app/services/gamebridge/games/gmod/GmodConnection.ts";
 import Payload from "./Payload.ts";
 import ReportChatPayload from "./ReportChatPayload.ts";
 import requestSchema from "./structures/AdminNotifyRequest.json" with { type: "json" };

@@ -1,6 +1,6 @@
-import { logger } from "#lib/logger";
 import type { Container } from "#/app/Container.ts";
 import { Service } from "#/app/Service.ts";
+import { logger } from "#lib/logger";
 import type GmodConnection from "../gamebridge/games/gmod/GmodConnection.ts";
 import type MinecraftConnection from "../gamebridge/games/minecraft/MinecraftConnection.ts";
 import { TTLCache } from "./cache.ts";

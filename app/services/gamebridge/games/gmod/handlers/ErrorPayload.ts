@@ -1,8 +1,8 @@
 import dayjs from "dayjs";
 import type { APIEmbed } from "discord.js";
 
-import { getOrFetchGmodFile, matchGmodPath } from "#utils";
 import type GmodConnection from "#/app/services/gamebridge/games/gmod/GmodConnection.ts";
+import { getOrFetchGmodFile, matchGmodPath } from "#utils";
 import { errorWebhook, pacErrorWebhook } from "../webhooks.ts";
 import Payload from "./Payload.ts";
 import requestSchema from "./structures/ErrorRequest.json" with { type: "json" };

@@ -1,7 +1,7 @@
+import type { PhysicalLocation, Result, SarifLog } from "@microsoft/sarif";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { PhysicalLocation, Result, SarifLog } from "@microsoft/sarif";
 
 // #region Annotation Classes
 

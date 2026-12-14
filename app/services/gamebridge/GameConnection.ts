@@ -1,5 +1,5 @@
-import { EventEmitter } from "node:events";
 import * as Discord from "discord.js";
+import { EventEmitter } from "node:events";
 
 import { logger } from "#lib/logger";
 import { DiscordClient } from "./discord/index.ts";

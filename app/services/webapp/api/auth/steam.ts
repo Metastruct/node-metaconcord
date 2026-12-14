@@ -2,10 +2,10 @@ import axios from "axios";
 import type { Request } from "express";
 import { rateLimit } from "express-rate-limit";
 
-import { logger } from "#lib/logger";
 import { LinkConflictError } from "#/app/services/Accounts.ts";
 import type { WebApp } from "#/app/services/webapp/index.ts";
 import { rateLimitKeyGenerator } from "#/app/services/webapp/rateLimit.ts";
+import { logger } from "#lib/logger";
 import { getSessionAccountId, setSessionCookie, storeRedirect, takeRedirect } from "./session.ts";
 
 const log = logger(import.meta);

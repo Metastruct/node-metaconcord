@@ -1,6 +1,6 @@
-import { createHash } from "node:crypto";
 import type { Octokit } from "@octokit/rest";
 import axios from "axios";
+import { createHash } from "node:crypto";
 
 import HistoryConfig from "#config/history.json" with { type: "json" };
 

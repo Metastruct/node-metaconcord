@@ -1,14 +1,14 @@
-import { createServer, type Server as HTTPServer } from "node:http";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import type { Request, Response } from "express";
 import express from "express";
+import { createServer, type Server as HTTPServer } from "node:http";
 import type pino from "pino";
 import { pinoHttp } from "pino-http";
 
-import { logger } from "#lib/logger";
 import type { Container } from "#/app/Container.ts";
 import { Service, ServiceNotEnabledError } from "#/app/Service.ts";
+import { logger } from "#lib/logger";
 import APIs from "./api/index.ts";
 import { WsRouter } from "./WsRouter.ts";
 

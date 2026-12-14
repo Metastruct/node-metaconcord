@@ -1,7 +1,7 @@
 import type { request as WebSocketRequest } from "websocket";
 
-import { logger } from "#lib/logger";
 import type { WsRouter } from "#/app/services/webapp/WsRouter.ts";
+import { logger } from "#lib/logger";
 import type GameBridge from "./GameBridge.ts";
 import type { GameConnectionConfig } from "./GameConnection.ts";
 import type GameSocketConnection from "./GameSocketConnection.ts";

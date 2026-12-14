@@ -1,10 +1,10 @@
-import { extname } from "node:path";
 import {
 	AST_NODE_TYPES,
 	ESLintUtils,
 	type TSESLint,
 	type TSESTree,
 } from "@typescript-eslint/utils";
+import { extname } from "node:path";
 import type { Node, Type } from "typescript";
 
 /* eslint-disable unicorn/no-useless-recursion */

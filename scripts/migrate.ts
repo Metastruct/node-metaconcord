@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
-import { makeMigration, migrate } from "#lib/kyselyMigrator";
 import { LocalDB } from "#/app/services/index.ts";
+import { makeMigration, migrate } from "#lib/kyselyMigrator";
 
 const command = process.argv[2] ?? "latest";
 const argv = process.argv.slice(3);

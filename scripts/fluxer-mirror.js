@@ -6,10 +6,10 @@
 
 /* eslint-disable eqeqeq, no-useless-assignment */
 
+import BetterSqlite3 from "better-sqlite3";
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import BetterSqlite3 from "better-sqlite3";
 
 const root = resolve(fileURLToPath(new URL(".", import.meta.url)), "..");
 const args = new Set(process.argv.slice(2));

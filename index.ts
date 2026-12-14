@@ -2,10 +2,12 @@
 
 // Load environment variables
 import * as dotenv from "dotenv";
+
 dotenv.config();
 
 // Capture process output for the dashboard before anything logs
 import "#/app/services/webapp/dashboard/LogBuffer.ts";
+
 // Other polyfills, prototype extensions etc.
 import "#/extensions/index.ts";
 import "#polyfills/Iterator-zip";

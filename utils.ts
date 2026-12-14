@@ -1,10 +1,10 @@
-import { type PathLike, promises as fs } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { createCanvas, loadImage } from "@napi-rs/canvas";
 import type { GraphQlQueryResponseData } from "@octokit/graphql";
 import axios from "axios";
 import request, { gql } from "graphql-request";
+import { type PathLike, promises as fs } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { baseLogger } from "#lib/logger";
 import pkg from "./package.json" with { type: "json" };

@@ -2,7 +2,6 @@ import type { Request, Response } from "express";
 import express from "express";
 import { rateLimit } from "express-rate-limit";
 
-import { logger } from "#lib/logger";
 import {
 	type AccountProvider,
 	type Accounts,
@@ -16,6 +15,7 @@ import {
 import type { WebApp } from "#/app/services/webapp/index.ts";
 import { rateLimitKeyGenerator } from "#/app/services/webapp/rateLimit.ts";
 import { decrypt, encrypt } from "#/app/services/webapp/secretBox.ts";
+import { logger } from "#lib/logger";
 
 import WebAppConfig from "#config/webapp.json" with { type: "json" };
 

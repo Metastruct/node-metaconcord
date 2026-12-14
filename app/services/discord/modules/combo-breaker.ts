@@ -1,6 +1,6 @@
+import type { Message } from "discord.js";
 import { ok as assert } from "node:assert";
 import { hash } from "node:crypto";
-import type { Message } from "discord.js";
 
 import { EnumBase, type EnumType } from "#lib/enum";
 import type { DiscordBot } from "../index.ts";

@@ -4,8 +4,6 @@ import { rateLimit } from "express-rate-limit";
 import SteamID from "steamid";
 import { Types as SteamIdTypes } from "steamid/dist/enums.js";
 
-import { logger } from "#lib/logger";
-import { parseDuration } from "#utils";
 import { type MetaBan, PERMANENT_UNBAN_TIME } from "#/app/services/Bans.ts";
 import {
 	issueBan,
@@ -21,6 +19,8 @@ import {
 import type GmodConnection from "#/app/services/gamebridge/games/gmod/GmodConnection.ts";
 import type { WebApp } from "#/app/services/webapp/index.ts";
 import { rateLimitKeyGenerator } from "#/app/services/webapp/rateLimit.ts";
+import { logger } from "#lib/logger";
+import { parseDuration } from "#utils";
 import { getSession, isStaff, type Session } from "./auth/session.ts";
 
 const log = logger(import.meta);

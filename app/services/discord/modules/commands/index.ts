@@ -1,8 +1,8 @@
 import * as Discord from "discord.js";
 
-import { logger } from "#lib/logger";
 import type { DiscordBot } from "#/app/services/discord/index.ts";
 import { gmodSlashCommands } from "#/app/services/gamebridge/games/gmod/commands/index.ts";
+import { logger } from "#lib/logger";
 import { MenuDeeplCommand, SlashDeeplCommand } from "./DeepL.ts";
 import {
 	MenuManageMediaLinksCommand,

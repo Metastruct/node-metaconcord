@@ -3,10 +3,10 @@ import type { Request, Response } from "express";
 import express from "express";
 import { rateLimit } from "express-rate-limit";
 
-import { logger } from "#lib/logger";
 import { Accounts } from "#/app/services/Accounts.ts";
 import type { WebApp } from "#/app/services/webapp/index.ts";
 import { rateLimitKeyGenerator } from "#/app/services/webapp/rateLimit.ts";
+import { logger } from "#lib/logger";
 import { requireStaff, type Session } from "./auth/session.ts";
 import { MirrorError, mirrorImage } from "./history-images.ts";
 

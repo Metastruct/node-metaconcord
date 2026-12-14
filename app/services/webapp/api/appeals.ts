@@ -1,11 +1,9 @@
 import * as Discord from "discord.js";
-import type { Response } from "express";
-import express, { type Request } from "express";
+import type { Response, Request } from "express";
+import express from "express";
 import { rateLimit } from "express-rate-limit";
 import type { Selectable } from "kysely";
 
-import { logger } from "#lib/logger";
-import { f } from "#utils";
 import { ServiceNotEnabledError } from "#/app/Service.ts";
 import { Accounts } from "#/app/services/Accounts.ts";
 import { type MetaBan, PERMANENT_UNBAN_TIME } from "#/app/services/Bans.ts";
@@ -15,6 +13,8 @@ import { actorLabel } from "#/app/services/gamebridge/games/gmod/banActor.ts";
 import type { WebApp } from "#/app/services/webapp/index.ts";
 import { rateLimitKeyGenerator } from "#/app/services/webapp/rateLimit.ts";
 import type { appeals } from "#/generated/LocalDBTypes.ts";
+import { logger } from "#lib/logger";
+import { f } from "#utils";
 import { getSession } from "./auth/session.ts";
 import { resolveProfiles, toEntry } from "./bans.ts";
 

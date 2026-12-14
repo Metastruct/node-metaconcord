@@ -1,7 +1,7 @@
 import * as Discord from "discord.js";
 
-import { logger } from "#lib/logger";
 import { EphemeralResponse, type SlashCommand } from "#/extensions/discord.ts";
+import { logger } from "#lib/logger";
 
 const log = logger(import.meta);
 

@@ -1,9 +1,9 @@
 import * as Discord from "discord.js";
 import SteamID from "steamid";
 
-import { f } from "#utils";
 import type GmodConnection from "#/app/services/gamebridge/games/gmod/GmodConnection.ts";
 import type { PlayerSummary } from "#/app/services/Steam.ts";
+import { f } from "#utils";
 import Payload from "./Payload.ts";
 import requestSchema from "./structures/BanAppealRequest.json" with { type: "json" };
 import type { BanAppealRequest } from "./structures/index.ts";

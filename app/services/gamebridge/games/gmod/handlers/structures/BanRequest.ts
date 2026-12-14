@@ -1,4 +1,5 @@
 import type PayloadRequest from "./PayloadRequest.ts";
+
 export default interface BanRequest extends PayloadRequest {
 	name: "BanPayload";
 	data: {

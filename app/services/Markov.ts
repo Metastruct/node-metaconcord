@@ -1,8 +1,8 @@
 // thank u mr swadical https://github.com/SwadicalRag/node-markov-lite
 import { type ExpressionBuilder, sql } from "kysely";
 
-import { logger } from "#lib/logger";
 import type { DB } from "#/generated/LocalDBTypes.ts";
+import { logger } from "#lib/logger";
 import type { Container } from "../Container.ts";
 import { Service } from "../Service.ts";
 import type { LocalDatabase } from "./sql/LocalDB.ts";

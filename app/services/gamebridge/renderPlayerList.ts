@@ -1,7 +1,7 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { createCanvas, GlobalFonts, loadImage } from "@napi-rs/canvas";
 import { Resvg } from "@resvg/resvg-js";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 
 import { logger } from "#lib/logger";
 import type { Player } from "./GameConnection.ts";

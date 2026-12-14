@@ -1,10 +1,10 @@
-import assert from "node:assert/strict";
-import { mock, test, type TestContext } from "node:test";
 import SQLite from "better-sqlite3";
 import { Kysely, SqliteDialect } from "kysely";
+import assert from "node:assert/strict";
+import { mock, test, type TestContext } from "node:test";
 
-import { migrateToLatest } from "#lib/kyselyMigrator";
 import type { DB } from "#/generated/LocalDBTypes.ts";
+import { migrateToLatest } from "#lib/kyselyMigrator";
 
 mock.module("#utils", {
 	exports: { logger: () => ({ error() {} }) },

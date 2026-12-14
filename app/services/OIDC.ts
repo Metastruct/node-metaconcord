@@ -1,6 +1,6 @@
-import crypto from "node:crypto";
 import { Ajv2020 as Ajv } from "ajv/dist/2020.js";
 import AjvFormats from "ajv-formats";
+import crypto from "node:crypto";
 import {
 	type Account,
 	type AccountClaims,
@@ -12,8 +12,8 @@ import {
 	type Session,
 } from "oidc-provider";
 
-import { logger } from "#lib/logger";
 import jwksSchema from "#/schemas/jwks.schema.json" with { type: "json" };
+import { logger } from "#lib/logger";
 import type { Container } from "../Container.ts";
 import { Service } from "../Service.ts";
 import { EMAIL_LOGIN_PROVIDERS } from "./Accounts.ts";

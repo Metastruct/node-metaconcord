@@ -1,12 +1,12 @@
+import mime from "mime";
 import { constants as fs_constants, type PathLike } from "node:fs";
 import { access, type FileHandle, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import mime from "mime";
 import pug from "pug";
 
-import { logger } from "#lib/logger";
 import { renderPlayerListImage } from "#/app/services/gamebridge/renderPlayerList.ts";
 import type { WebApp } from "#/app/services/webapp/index.ts";
+import { logger } from "#lib/logger";
 
 const log = logger(import.meta);
 

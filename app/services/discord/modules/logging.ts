@@ -1,6 +1,6 @@
-import { inspect, type InspectOptions } from "node:util";
 import { diffJson, diffWords } from "diff";
 import * as Discord from "discord.js";
+import { inspect, type InspectOptions } from "node:util";
 
 import { f } from "#utils";
 import type { DiscordBot } from "../index.ts";

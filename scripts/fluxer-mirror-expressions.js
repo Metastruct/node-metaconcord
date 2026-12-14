@@ -2,10 +2,10 @@
 // One-off mirror: copy the Discord guild's custom emojis and stickers into the Fluxer guild.
 // Reads config/discord.json (Discord side) + config/fluxer.json (Fluxer side).
 // Usage: node scripts/fluxer-mirror-expressions.js [--dry-run] [--yes] [--prune]
+import BetterSqlite3 from "better-sqlite3";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import BetterSqlite3 from "better-sqlite3";
 
 const root = resolve(fileURLToPath(new URL(".", import.meta.url)), "..");
 const args = new Set(process.argv.slice(2));

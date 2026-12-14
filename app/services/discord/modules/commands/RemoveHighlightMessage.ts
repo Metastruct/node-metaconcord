@@ -1,7 +1,7 @@
 import * as Discord from "discord.js";
 
-import { logger } from "#lib/logger";
 import { EphemeralResponse, type MenuCommand } from "#/extensions/discord.ts";
+import { logger } from "#lib/logger";
 
 import discordConfig from "#config/discord.json" with { type: "json" };
 

@@ -1,5 +1,5 @@
-import { logger } from "#lib/logger";
 import type { WebApp } from "#/app/services/webapp/index.ts";
+import { logger } from "#lib/logger";
 
 import servers from "#config/gmod.servers.json" with { type: "json" };
 

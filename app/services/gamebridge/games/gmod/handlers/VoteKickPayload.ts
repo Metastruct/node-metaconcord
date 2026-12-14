@@ -1,10 +1,10 @@
 import * as Discord from "discord.js";
 import SteamID from "steamid";
 
-import { logger } from "#lib/logger";
-import { f } from "#utils";
 import type GmodConnection from "#/app/services/gamebridge/games/gmod/GmodConnection.ts";
 import type { RemoteDB } from "#/app/services/sql/RemoteDB.ts";
+import { logger } from "#lib/logger";
+import { f } from "#utils";
 import Payload from "./Payload.ts";
 import type { VoteKickRequest } from "./structures/index.ts";
 import requestSchema from "./structures/VoteKickRequest.json" with { type: "json" };

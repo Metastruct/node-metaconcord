@@ -3,13 +3,13 @@ import * as Discord from "discord.js";
 import express from "express";
 import SteamID from "steamid";
 
-import { logger } from "#lib/logger";
-import { AddonURIs, getOrFetchGmodFile, type WithRequired } from "#utils";
 import type {
 	default as GmodConnection,
 	GmodPlayer,
 } from "#/app/services/gamebridge/games/gmod/GmodConnection.ts";
 import type { WebApp } from "#/app/services/webapp/index.ts";
+import { logger } from "#lib/logger";
+import { AddonURIs, getOrFetchGmodFile, type WithRequired } from "#utils";
 
 import servers from "#config/gmod.servers.json" with { type: "json" };
 import config from "#config/webapp.json" with { type: "json" };

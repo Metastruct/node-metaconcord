@@ -1,5 +1,5 @@
-import crypto from "node:crypto";
 import { Octokit } from "@octokit/rest";
+import crypto from "node:crypto";
 
 import { logger } from "#lib/logger";
 import { isSteamGroupMember } from "#utils";

@@ -1,5 +1,5 @@
-import { EventEmitter } from "node:events";
 import { CircularBuffer } from "mnemonist";
+import { EventEmitter } from "node:events";
 
 export type LogLine = { t: number; stream: "stdout" | "stderr"; line: string };
 

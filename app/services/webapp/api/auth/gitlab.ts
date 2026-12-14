@@ -1,10 +1,10 @@
-import crypto from "node:crypto";
 import { rateLimit } from "express-rate-limit";
+import crypto from "node:crypto";
 
-import { logger } from "#lib/logger";
 import { LinkConflictError } from "#/app/services/Accounts.ts";
 import type { WebApp } from "#/app/services/webapp/index.ts";
 import { rateLimitKeyGenerator } from "#/app/services/webapp/rateLimit.ts";
+import { logger } from "#lib/logger";
 import {
 	cookieOptions,
 	getSessionAccountId,

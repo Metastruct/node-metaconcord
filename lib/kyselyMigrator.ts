@@ -1,10 +1,10 @@
+import { FileMigrationProvider, Migrator } from "kysely/migration";
 import { constants, copyFileSync, mkdirSync, promises as promisesFs } from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { FileMigrationProvider, Migrator } from "kysely/migration";
 
-import { logger } from "#lib/logger";
 import type { LocalDatabase } from "#/app/services/sql/LocalDB.ts";
+import { logger } from "#lib/logger";
 
 type Logger = Pick<Console, "info" | "error" | "debug">;
 const defaultLog = logger(path.basename(import.meta.filename));

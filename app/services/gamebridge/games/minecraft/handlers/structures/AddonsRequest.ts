@@ -1,4 +1,5 @@
 import type PayloadRequest from "./PayloadRequest.ts";
+
 export default interface AddonsRequest extends PayloadRequest {
 	name: "AddonsPayload";
 	data: {

@@ -1,5 +1,5 @@
-import { join } from "node:path";
 import * as Discord from "discord.js";
+import { join } from "node:path";
 
 import { logger } from "#lib/logger";
 import type { DiscordBot } from "../index.ts";

@@ -15,10 +15,10 @@ import * as Discord from "discord.js";
 import express from "express";
 import type { Selectable } from "kysely";
 
-import { logger } from "#lib/logger";
-import { clamp, errToMessage, stripPrefix } from "#utils";
 import { chatWebhook } from "#/app/services/gamebridge/games/gmod/webhooks.ts";
 import type { webhook_commit_messages } from "#/generated/LocalDBTypes.js";
+import { logger } from "#lib/logger";
+import { clamp, errToMessage, stripPrefix } from "#utils";
 import type { LocalDatabase } from "../../sql/LocalDB.js";
 import type { DiscordBot } from "../index.ts";
 
