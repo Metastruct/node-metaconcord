@@ -6,7 +6,6 @@ import { EnumBase, type EnumType } from "#lib/enum";
 import type { DiscordBot } from "../index.ts";
 import { Shat } from "./shitposting.ts";
 
-const MESSAGE_COMBO_BREAKER = "C-C-C-COMBO BREAKER!!";
 const REACTIONS_DOUBLE_POSTER = ["👎","🤔","🤨","😑","😔","😠","🙄"] as const;
 
 const THRESHOLD_COMBO = 3;
@@ -16,8 +15,48 @@ const THRESHOLD_BREAK_THE_COMBO = 4;
 assert(THRESHOLD_REACT_TO_DOUBLE_POST >= THRESHOLD_COMBO);
 assert(THRESHOLD_BREAK_THE_COMBO >= THRESHOLD_COMBO);
 
-function randomDoublePostReaction() {
-	return REACTIONS_DOUBLE_POSTER[Math.trunc(Math.random() * REACTIONS_DOUBLE_POSTER.length)];
+function pickRandom<T>(array: readonly T[]): T {
+	return array[Math.trunc(Math.random() * array.length)];
+}
+
+function calculateHeat(comboMessageLength: number): number {
+	return comboMessageLength / 10;
+}
+
+const AMAZEMENT_PREFIXES = [
+	["🫨", false],
+	["😮", false],
+	["WHOA", true],
+	["WOW", true],
+	["z0mg", true],
+] as const;
+
+const PREFIX_SUFFIXES = ["!", ",", ".", "...", " -"] as const;
+
+function comboBreakerReactionText(comboMessageLength: number): string {
+	const heat = calculateHeat(comboMessageLength);
+	console.log("heat =", heat);
+
+	let prefix = "";
+
+	if (heat >= 5) {
+		const [base, supportsSuffix] = pickRandom(AMAZEMENT_PREFIXES);
+		prefix = (supportsSuffix ? base + pickRandom(PREFIX_SUFFIXES) : base) + " ";
+	}
+
+	const numberOfCs = Math.min(Math.trunc(heat/10 * Math.random() * 6 + 1), 6);
+	const numberOfBangs = Math.trunc(Math.min(heat/2, Math.random()*4) + 1);
+	const lowercase = heat < 1 || (heat < 5 && numberOfCs < 2 && Math.random() > 0.5);
+	const dots = lowercase && (numberOfBangs === 1 || numberOfBangs === 3) && Math.random() > 0.5;
+	const message = `${"C-".repeat(numberOfCs-1)}COMBO BREAKER${(dots ? "." : "!").repeat(numberOfBangs)}`;
+
+	return lowercase
+		? message.toLowerCase()
+		: prefix + message;
+}
+
+function randomDoublePostReaction(): string {
+	return pickRandom(REACTIONS_DOUBLE_POSTER);
 }
 
 const ComboMessageEffect = class extends EnumBase {
@@ -55,6 +94,7 @@ class Combo {
 				embed.footer?.text,
 			]),
 			message.stickers.map(sticker => sticker.id),
+			message.components.map(component => component.id), // this should probably never match
 		]));
 	}
 
@@ -173,7 +213,7 @@ export default function ComboBreakerLoader(bot: DiscordBot): void {
 					msg.react(randomDoublePostReaction());
 				break;
 			case ComboMessageEffect.BROKEN:
-				msg.reply(MESSAGE_COMBO_BREAKER);
+				msg.reply(comboBreakerReactionText(msg.content.length));
 				break;
 			case ComboMessageEffect.NONE:
 				// Do Nothing.
