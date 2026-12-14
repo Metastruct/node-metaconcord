@@ -30,7 +30,7 @@ export async function formatDiscordMessage(
 		(_, id) =>
 			`@${
 				msg.guild?.members.cache.has(id)
-					? (msg.guild.members.cache.get(id) as Discord.GuildMember).displayName
+					? msg.guild.members.cache.get(id)!.displayName
 					: "(uncached user)"
 			}`
 	);

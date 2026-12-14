@@ -156,7 +156,7 @@ export default async function gmodErrorHandlerAPI(webApp: WebApp): Promise<void>
 			);
 			player = allplayers.find(pl => pl.ip.split(":", 1)[0] === ip); // idk if you can combine that into one call
 			gameserver = gameBridge.servers.gmod.find(srv =>
-				srv?.status.players.includes(player as GmodPlayer)
+				srv?.status.players.includes(player!)
 			);
 		}
 

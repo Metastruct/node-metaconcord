@@ -219,7 +219,7 @@ export default function session(webApp: WebApp): void {
 			await accounts().removeLink(session.account.id, provider);
 			// other browsers lose the session, this one gets a cookie for the new version
 			await accounts().bumpSessionVersion(session.account.id);
-			const account = (await accounts().get(session.account.id)) as AccountWithLinks;
+			const account = (await accounts().get(session.account.id))!;
 			setSessionCookie(res, account);
 			log.info(`${session.login} unlinked ${provider}`);
 			res.json(publicAccount({ ...session, account, roles: account.roles }));

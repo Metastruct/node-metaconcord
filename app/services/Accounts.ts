@@ -312,7 +312,7 @@ export class Accounts extends Service.withDependencies({
 		const id = Number(rows[0].id);
 		await this.upsertLink(id, link);
 		log.info(`account ${id} created from ${link.provider} ${link.providerId} (${link.name})`);
-		return (await this.get(id)) as AccountWithLinks;
+		return (await this.get(id))!;
 	}
 
 	private async upsertLink(accountId: number, link: LinkInput): Promise<void> {
@@ -509,7 +509,7 @@ export class Accounts extends Service.withDependencies({
 			[JSON.stringify(roles), account.id]
 		);
 		this.invalidate(account.id);
-		const fresh = (await this.get(account.id)) as AccountWithLinks;
+		const fresh = (await this.get(account.id))!;
 		if (roles.join(",") !== account.roles.join(",")) {
 			log.info(
 				`account ${account.id} (${account.displayName}) roles: ${roles.join(", ") || "none"}`
@@ -702,7 +702,7 @@ export class Accounts extends Service.withDependencies({
 		scope?: string;
 	}): GithubToken {
 		return {
-			accessToken: body.access_token as string,
+			accessToken: body.access_token!,
 			refreshToken: body.refresh_token,
 			expiresAt: body.expires_in ? Date.now() + body.expires_in * 1000 : undefined,
 			scopes: body.scope ? body.scope.split(/[ ,]+/).filter(Boolean) : undefined,
