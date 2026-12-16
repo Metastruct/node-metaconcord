@@ -16,11 +16,15 @@ export type SS13Status = TopicStatus & {
 	revision?: string;
 };
 
+export type SS13Player = Player & {
+	observing: boolean
+};
+
 export type SS13InstanceState = {
 	/** TGS instance name, used as the display label instead of anything we'd have to configure ourselves. */
 	name: string;
 	status: SS13Status;
-	players: Player[];
+	players: SS13Player[];
 	backgroundImage?: string;
 	playerListImage?: Buffer;
 };

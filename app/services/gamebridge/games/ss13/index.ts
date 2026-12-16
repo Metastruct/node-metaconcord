@@ -5,10 +5,9 @@ import * as Discord from "discord.js";
 import { logger } from "#lib/logger";
 import { formatDiscordRelativeTimestamp, formatDiscordRelativeTimestampSeconds } from "#utils";
 import type GameBridge from "../../GameBridge.ts";
-import type { Player } from "../../GameConnection.ts";
 import { renderPlayerListImage } from "../../renderPlayerList.ts";
 import { queryTopic } from "./byondTopic.ts";
-import SS13Connection, { SS13_ACCENT, type SS13InstanceState, type SS13Status } from "./SS13Connection.ts";
+import SS13Connection, { SS13_ACCENT, type SS13InstanceState, type SS13Player, type SS13Status } from "./SS13Connection.ts";
 import { getDreamDaemonStatus, getInstance, WatchdogStatus } from "./tgsClient.ts";
 import { getPlayerList, getServerStatus } from "./topics.ts";
 
@@ -52,6 +51,7 @@ function buildSignature(connection: SS13Connection, disconnected: boolean): unkn
 						nick: p.nick,
 						isAfk: p.isAfk,
 						description: p.description,
+						observing: p.observing,
 					}))
 					.toSorted((a, b) => a.nick.localeCompare(b.nick)),
 			}))
@@ -199,16 +199,17 @@ async function pollInstance(
 		log.warn(error, "SS13 status topic query failed");
 	}
 
-	let players: Player[] = [];
+	let players: SS13Player[] = [];
 	if (instanceConfig.commsKey && instanceConfig.hasPlayerList) {
 		try {
 			const roster = await getPlayerList(host, status.port, instanceConfig.commsKey);
-			players = roster.map((p): Player => ({
+			players = roster.map((p): SS13Player => ({
 				id: p.ckey,
 				nick: p.name,
 				avatar: p.headshot,
 				isAfk: p.afk === 1,
 				description: p.job ? `(as ${p.job})` : undefined,
+				observing: Boolean(p.observing),
 			}));
 			status.observerCount = roster.filter(p => p.observing).length;
 		} catch (error) {
