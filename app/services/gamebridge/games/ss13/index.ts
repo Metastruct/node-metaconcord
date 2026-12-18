@@ -48,6 +48,7 @@ function buildSignature(connection: SS13Connection, disconnected: boolean): unkn
 				port: s.status.port,
 				players: s.players
 					.map(p => ({
+						avatar: p.avatar,
 						nick: p.nick,
 						isAfk: p.isAfk,
 						description: p.description,
