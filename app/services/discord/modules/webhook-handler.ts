@@ -1008,6 +1008,8 @@ const REPO_SERVER_MAP = new Map([
 	["TTT2", [3, 4]],
 ]);
 
+const BUTTON_ACTIONS = new Set(["update", "everything"]);
+
 const isRemoteMergeCommit = (message: string) =>
 	message.startsWith("Merge remote-tracking") || message.startsWith("Merge pull request");
 const isMergeCommit = (message: string) =>
@@ -1199,6 +1201,7 @@ export default async function WebhookHandlerLoader(bot: DiscordBot): Promise<voi
 	bot.discord.on("interactionCreate", async (ctx: Discord.Interaction<Discord.CacheType>) => {
 		if (!ctx.member || !ctx.isButton()) return;
 		const [action, override] = ctx.customId.split("_", 2);
+		if (!BUTTON_ACTIONS.has(action)) return;
 		const where = bridge.servers.gmod
 			.values()
 			.filter(server => override ? override.split(",").includes(String(server.config.id)) : Boolean(server))
