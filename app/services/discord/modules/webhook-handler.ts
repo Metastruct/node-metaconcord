@@ -89,7 +89,7 @@ function getCheckTarget(pullRequests: Array<{ number: number }>, headBranch: str
 }
 
 // diffs at or below this size are shown expanded instead of behind a click
-const AUTO_EXPAND_DIFF_CHARS = 500;
+const AUTO_EXPAND_DIFF_CHARS = 600;
 // max files to build a link + diff for
 const MAX_DIFF_FILES = 16;
 
@@ -99,12 +99,13 @@ const MAX_DIFF_FILES = 16;
 type NestedCollapsible = Discord.APICollapsibleComponent & { toJSON(): Discord.APICollapsibleComponent };
 
 function buildDiffCollapsible(diffBody: string): NestedCollapsible {
+	const contentLength = diffBody.length - DIFF_BLOCK_OVERHEAD;
 	const component: Discord.APICollapsibleComponent = {
 		type: Discord.ComponentType.Collapsible,
 		items: [
 			{
 				label: "diff",
-				expanded: diffBody.length <= AUTO_EXPAND_DIFF_CHARS,
+				expanded: contentLength <= AUTO_EXPAND_DIFF_CHARS,
 				components: [{ type: Discord.ComponentType.TextDisplay, content: diffBody }],
 			},
 		],
