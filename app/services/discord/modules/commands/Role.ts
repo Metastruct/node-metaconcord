@@ -88,8 +88,8 @@ function colorsFor(
 }
 
 function readColorPicker(ctx: Discord.ModalSubmitInteraction, customId: string): number | null {
-	const field = ctx.fields.getField(customId) as unknown as { value?: number | null };
-	return field.value ?? null;
+	const field = ctx.fields.fields.get(customId) as { value?: number | null } | undefined;
+	return field?.value ?? null;
 }
 
 function buildSettingsModal(ctx: Discord.ButtonInteraction): Discord.APIModalInteractionResponseCallbackData {
