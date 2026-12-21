@@ -1726,7 +1726,7 @@ export default async function WebhookHandlerLoader(bot: DiscordBot): Promise<voi
 			}
 			container.addTextDisplayComponents(text =>
 				text.setContent(
-					`-# added by ${commit.author.username ?? commit.author.name} via \`${commit.message.split("\n\n", 1)[0]}\`, approved by ${payload.pusher.username ?? payload.pusher.name}`
+					`-# added by ${commit.author.username ?? commit.author.name} via \`${commit.message.split("\n\n", 1)[0]}\`, merged by ${payload.pusher.username ?? payload.pusher.name}`
 				)
 			);
 		}
