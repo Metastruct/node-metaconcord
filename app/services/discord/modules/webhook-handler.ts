@@ -1070,6 +1070,29 @@ function formatCommitBody(message: string): string {
 	return "\n" + truncated.replaceAll(/^/gm, "> ");
 }
 
+const CO_AUTHOR_REGEX = /^\s*co-authored-by:\s*([^<]+?)\s*<([^>]+)>\s*$/gim;
+const MAX_CO_AUTHORS = 5;
+
+function formatCoAuthors(message: string, authorEmail?: string | null): string {
+	const authorEmailNormalized = authorEmail?.trim().toLowerCase();
+	const names: string[] = [];
+	const seenEmails = new Set<string>();
+	for (const match of message.matchAll(CO_AUTHOR_REGEX)) {
+		const name = match[1].trim();
+		const email = match[2].trim().toLowerCase();
+		// skip the author themself, and duplicates
+		if (!name || email === authorEmailNormalized || seenEmails.has(email)) continue;
+		seenEmails.add(email);
+		names.push(name);
+	}
+	if (names.length === 0) return "";
+
+	const extra = names.length > MAX_CO_AUTHORS ? ` +${names.length - MAX_CO_AUTHORS} more` : "";
+	const shown = names.slice(0, MAX_CO_AUTHORS);
+	const list = shown.length > 1 ? `${shown.slice(0, -1).join(", ")} and ${shown.at(-1)}` : shown[0];
+	return ` co-authored by ${list}${extra}`;
+}
+
 function formatPrBody(body?: string | null): string {
 	const trimmed = body?.trim();
 	if (!trimmed) return "";
@@ -1460,8 +1483,8 @@ export default async function WebhookHandlerLoader(bot: DiscordBot): Promise<voi
 				}${
 					commit.author.name === commit.committer.name
 						? ""
-						: ` via ${commit.committer.username ?? commit.committer.name}`
-				}`;
+						: `, committed by ${commit.committer.username ?? commit.committer.name}`
+				}${formatCoAuthors(commit.message, commit.author.email)}`;
 
 				const container = new Discord.ContainerBuilder().setAccentColor(
 					GetColorFromChanges(
@@ -2173,7 +2196,7 @@ export default async function WebhookHandlerLoader(bot: DiscordBot): Promise<voi
 				const title = subject.length > 256 ? `${subject.slice(0, 250)}. . .` : subject;
 				const commitBody = formatCommitBody(commit.message);
 
-				const footer = `-# ${commit.id.slice(0, 6)} by ${commit.author.name}`;
+				const footer = `-# ${commit.id.slice(0, 6)} by ${commit.author.name}${formatCoAuthors(commit.message, commit.author.email)}`;
 
 				const container = new Discord.ContainerBuilder().setAccentColor(
 					GetColorFromChanges(added.length, removed.length, modified.length)
