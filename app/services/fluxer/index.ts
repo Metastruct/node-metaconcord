@@ -452,6 +452,9 @@ export class Fluxer extends Service.withDependencies({ hard: ["LocalDB", "Discor
 				);
 			}
 		});
+		this.discordBot.discord.on("threadCreate", (thread, newlyCreated) => {
+			this.enqueue(`discord:${thread.id}`, () => this.mirrorDiscordThreadCreate(thread, newlyCreated));
+		});
 		this.discordBot.discord.on("threadUpdate", (_oldThread, thread) => {
 			this.enqueue(`discord:${thread.id}`, () => this.relayDiscordThreadUpdate(thread));
 		});
@@ -465,6 +468,7 @@ export class Fluxer extends Service.withDependencies({ hard: ["LocalDB", "Discor
 		if (!link) return;
 		const body: Record<string, unknown> = { name: thread.name.slice(0, 100) };
 		if (thread.archived) body.archived = true;
+		if (typeof thread.locked === "boolean") body.locked = thread.locked;
 		await this.rest.request("PATCH", `/channels/${link.fluxer_thread_id}`, body).catch(error =>
 			log.warn(
 				{
@@ -493,6 +497,157 @@ export class Fluxer extends Service.withDependencies({ hard: ["LocalDB", "Discor
 			}
 		});
 		await this.deleteThreadLink(link);
+	}
+
+	// Mirror a newly created Discord thread or forum post to Fluxer, so new threads
+	// don't require re-running the mirror script. `newlyCreated` distinguishes a
+	// fresh thread from being added to an existing one, which must not be mirrored.
+	private async mirrorDiscordThreadCreate(thread: Discord.AnyThreadChannel, newlyCreated: boolean) {
+		if (!newlyCreated || !config.enabled) return;
+		if (thread.guildId !== this.discordBot.config.bot.primaryGuildId) return;
+		if (this.threadLinksByDiscord.has(thread.id)) return;
+		// Threads and posts the bridge itself created while mirroring from Fluxer
+		// must not be mirrored back.
+		if (thread.ownerId === this.discordBot.discord.user?.id) return;
+		const parentId = thread.parentId;
+		if (!parentId) return;
+		const parentRoute = this.routesByDiscord.get(parentId);
+		if (!parentRoute?.relayEnabled) return;
+		const parentChannel =
+			thread.parent ??
+			(await this.discordBot.discord.channels.fetch(parentId).catch(() => null));
+		if (!parentChannel) return;
+		if (this.isDiscordForumLike(parentChannel)) {
+			const starter = await thread.fetchStarterMessage().catch(() => null);
+			// A post mirrored from Fluxer starts with a bridge webhook message.
+			if (starter?.webhookId && this.discordBridgeWebhookIds.has(starter.webhookId)) return;
+			const sent = await this.sendFluxerForumPost(thread, parentChannel, parentRoute, starter);
+			const link: ThreadLink = {
+				discord_thread_id: thread.id,
+				fluxer_thread_id: sent.channel_id,
+				discord_parent_id: parentId,
+				fluxer_parent_id: parentRoute.fluxerChannelId,
+				channel_kind: "forum_post",
+				relay_enabled: 1,
+				updated_at_ms: Date.now(),
+			};
+			await this.saveThreadLink(link);
+			// Map the starter so a late messageCreate for it is not relayed twice.
+			if (starter) {
+				await this.saveMessageMapping(
+					starter.id,
+					sent.id,
+					this.routeForThreadLink(link),
+					"discord"
+				);
+			}
+			return;
+		}
+		const created = await this.rest
+			.requestRequireResponse<FluxerThreadChannel>(
+				"POST",
+				`/channels/${parentRoute.fluxerChannelId}/threads`,
+				{
+					name: thread.name.slice(0, 100),
+					type: thread.type === Discord.ChannelType.PrivateThread ? 12 : 11,
+					...(thread.autoArchiveDuration && { auto_archive_duration: thread.autoArchiveDuration }),
+					...((thread.type === Discord.ChannelType.PrivateThread) && { invitable: thread.invitable ?? true }),
+				},
+				true,
+				true
+			)
+			.catch(error =>
+				this.relayFailure(
+					"discord->fluxer thread create",
+					{
+						discordThreadId: thread.id,
+						fluxerChannelId: parentRoute.fluxerChannelId,
+					},
+					error
+				)
+			);
+		await this.saveThreadLink({
+			discord_thread_id: thread.id,
+			fluxer_thread_id: created.id,
+			discord_parent_id: parentId,
+			fluxer_parent_id: parentRoute.fluxerChannelId,
+			channel_kind: "thread",
+			relay_enabled: 1,
+			updated_at_ms: Date.now(),
+		});
+	}
+
+	// Create a Fluxer forum post for a Discord thread. `firstMessage` becomes the
+	// post's starter; without one (e.g. it could not be fetched yet) the post gets
+	// a link fallback instead, like the mirror script does.
+	private async sendFluxerForumPost(
+		thread: Discord.AnyThreadChannel,
+		forumChannel: Discord.ForumChannel | Discord.MediaChannel,
+		parentRoute: ChannelRoute,
+		firstMessage: Discord.Message | null
+	): Promise<FluxerMessage> {
+		const payload: MentionPayload = firstMessage
+			? await this.translateDiscordMessage(firstMessage)
+			: {
+				content: `[View this Discord post](<https://discord.com/channels/${this.discordBot.config.bot.primaryGuildId}/${thread.id}>)`,
+				users: [],
+				roles: [],
+			};
+		const { attachments, fallbackUrls } = firstMessage
+			? await this.prepareFluxerAttachments(parentRoute, firstMessage.attachments.values().toArray())
+			: { attachments: [], fallbackUrls: [] };
+		payload.content = appendContent(payload.content, fallbackUrls, 4000);
+		const embeds = firstMessage
+			? normalizeEmbeds(firstMessage.embeds.map(embed => embed.toJSON()), firstMessage.content)
+			: [];
+		const fluxerParent = await this.fetchFluxerChannel(parentRoute.fluxerChannelId);
+		const fluxerTagByName = new Map(
+			(fluxerParent?.available_tags ?? []).map(tag => [tag.name, tag.id])
+		);
+		const appliedTags = thread.appliedTags
+			.map(id => forumChannel.availableTags.find(tag => tag.id === id)?.name)
+			.map(name => (name ? fluxerTagByName.get(name) : undefined))
+			.filter((id): id is string => Boolean(id))
+			.slice(0, 5);
+		return await this.withFluxerWebhook(parentRoute, webhook =>
+			this.rest.requestRequireResponse<FluxerMessage>(
+				"POST",
+				`/webhooks/${webhook.id}/${encodeURIComponent(webhook.token)}?wait=true`,
+				{
+					content: payload.content || null,
+					thread_name: thread.name.slice(0, 100),
+					...((appliedTags.length > 0) && { applied_tags: appliedTags }),
+					...((firstMessage !== null) && {
+						username: (firstMessage.member?.displayName ?? firstMessage.author.displayName).slice(
+							0,
+							80
+						),
+						avatar_url: firstMessage.author.displayAvatarURL({ size: 128 }),
+					}),
+					...((embeds.length > 0) && { embeds }),
+					...((attachments.length > 0) && { attachments }),
+					allowed_mentions: {
+						parse: [],
+						users: payload.users,
+						roles: payload.roles,
+						replied_user: false,
+					},
+				},
+				false,
+				true
+			)
+		)
+			.catch(error =>
+				this.relayFailure(
+					"discord->fluxer forum post create",
+					{
+						discordThreadId: thread.id,
+						discordChannelId: thread.parentId,
+						fluxerChannelId: parentRoute.fluxerChannelId,
+					},
+					error
+				)
+			);
 	}
 
 	private relayFailure(op: string, context: Record<string, unknown>, error: unknown): never {
@@ -742,59 +897,7 @@ export class Fluxer extends Service.withDependencies({ hard: ["LocalDB", "Discor
 			updated_at_ms: Date.now(),
 		};
 		if (isForum) {
-			const payload = await this.translateDiscordMessage(message);
-			const { attachments, fallbackUrls } = await this.prepareFluxerAttachments(parentRoute, message.attachments.values().toArray());
-			payload.content = appendContent(payload.content, fallbackUrls, 4000);
-			const embeds = normalizeEmbeds(
-				message.embeds.map(embed => embed.toJSON()),
-				message.content
-			);
-			const forumChannel = parentChannel;
-			const fluxerParent = await this.fetchFluxerChannel(parentRoute.fluxerChannelId);
-			const fluxerTagByName = new Map(
-				(fluxerParent?.available_tags ?? []).map(tag => [tag.name, tag.id])
-			);
-			const appliedTags = threadChannel.appliedTags
-				.map(id => forumChannel.availableTags.find(tag => tag.id === id)?.name)
-				.map(name => (name ? fluxerTagByName.get(name) : undefined))
-				.filter((id): id is string => Boolean(id))
-				.slice(0, 5);
-			const sent = await this.withFluxerWebhook(parentRoute, webhook =>
-				this.rest.requestRequireResponse<FluxerMessage>(
-					"POST",
-					`/webhooks/${webhook.id}/${encodeURIComponent(webhook.token)}?wait=true`,
-					{
-						content: payload.content || null,
-						thread_name: threadChannel.name.slice(0, 100),
-						...((appliedTags.length > 0) && { applied_tags: appliedTags }),
-						username: (message.member?.displayName ?? message.author.displayName).slice(
-							0,
-							80
-						),
-						avatar_url: message.author.displayAvatarURL({ size: 128 }),
-						...((embeds.length > 0) && { embeds }),
-						...((attachments.length > 0) && { attachments }),
-						allowed_mentions: {
-							parse: [],
-							users: payload.users,
-							roles: payload.roles,
-							replied_user: false,
-						},
-					},
-					false,
-					true
-				)
-			).catch(error =>
-				this.relayFailure(
-					"discord->fluxer forum post create",
-					{
-						discordMessageId: message.id,
-						discordChannelId: message.channelId,
-						fluxerChannelId: parentRoute.fluxerChannelId,
-					},
-					error
-				)
-			);
+			const sent = await this.sendFluxerForumPost(threadChannel, parentChannel, parentRoute, message);
 			link.fluxer_thread_id = sent.channel_id;
 			await this.saveThreadLink(link);
 			const route = this.routeForThreadLink(link);
