@@ -134,7 +134,7 @@ export default class StatusPayload extends Payload {
 			let playerListImage: Buffer | undefined;
 			if (count > 0) {
 				try {
-					playerListImage = await renderPlayerListImage(current_players);
+					playerListImage = await renderPlayerListImage(current_players, server.status.backgroundImage ?? server.backgroundImage);
 					server.playerListImage = playerListImage;
 				} catch (error) {
 					log.warn(error, "failed to render sbox player list");
