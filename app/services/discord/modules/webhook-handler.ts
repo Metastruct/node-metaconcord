@@ -92,6 +92,9 @@ function getCheckTarget(pullRequests: Array<{ number: number }>, headBranch: str
 const AUTO_EXPAND_DIFF_CHARS = 800;
 // max files to build a link + diff for
 const MAX_DIFF_FILES = 16;
+const MAX_MESSAGE_COMPONENTS = 40;
+const DIFF_FILE_COMPONENTS = 3;
+const DIFF_LINK_COMPONENTS = 1;
 
 // ContainerBuilder.toJSON() calls toJSON() on every child, and the builders lib has
 // no Collapsible builder yet, so nested collapsibles are plain API components that
@@ -862,17 +865,36 @@ interface DiffParts {
 	overflow: string;
 }
 
-function formatDiff(text: string, budget: number, links?: Map<string, string>): DiffParts {
+function formatDiff(
+	text: string,
+	budget: number,
+	links?: Map<string, string>,
+	componentBudget = Infinity
+): DiffParts {
 	const files = parseDiffFiles(text);
 	if (files.length === 0) return { files: [], overflow: "" };
-	const blocks = buildDiffBlocks(files);
+	const allBlocks = buildDiffBlocks(files);
 
-	// Cap the number of files so we don't blow past the 40-component-per-message limit.
-	let dropped = 0;
-	while (blocks.length > MAX_DIFF_FILES) {
-		blocks.pop();
-		dropped++;
+	let maxFiles = Math.min(allBlocks.length, MAX_DIFF_FILES);
+	let withDiffs = maxFiles;
+	const componentCost = (n: number, diffs: number) =>
+		diffs * DIFF_FILE_COMPONENTS +
+		(n - diffs) * DIFF_LINK_COMPONENTS +
+		(allBlocks.length > n ? 1 : 0);
+	if (componentCost(maxFiles, withDiffs) > componentBudget) {
+		const spare =
+			componentBudget - maxFiles * DIFF_LINK_COMPONENTS - (allBlocks.length > maxFiles ? 1 : 0);
+		withDiffs = Math.max(
+			0,
+			Math.min(maxFiles, Math.floor(spare / (DIFF_FILE_COMPONENTS - DIFF_LINK_COMPONENTS)))
+		);
+		while (maxFiles > 0 && componentCost(maxFiles, withDiffs) > componentBudget) {
+			maxFiles--;
+			withDiffs = Math.min(withDiffs, maxFiles);
+		}
 	}
+
+	const blocks = allBlocks.slice(0, maxFiles);
 
 	const shown: string[][] = blocks.map(() => []);
 	let remaining = budget;
@@ -905,10 +927,14 @@ function formatDiff(text: string, budget: number, links?: Map<string, string>): 
 		const changed = shown[i].filter(isChangedLine).length;
 		return {
 			link: diffLabel(block.file, changed > 0 ? changed : block.file.maxChanges, links?.get(block.file.path)),
-			diff: changed > 0 ? `\`\`\`diff\n${shown[i].join("\n")}\n\`\`\`` : "",
+			diff:
+				i < withDiffs && changed > 0
+					? `\`\`\`diff\n${shown[i].join("\n")}\n\`\`\``
+					: "",
 		};
 	});
 
+	const dropped = allBlocks.length - maxFiles;
 	const overflow = dropped > 0 ? `... and ${dropped} more file${dropped > 1 ? "s" : ""}` : "";
 	return { files: entries, overflow };
 }
@@ -1165,6 +1191,19 @@ function addContainerHeader(
 		container.addTextDisplayComponents(text => text.setContent(content));
 	}
 	return container;
+}
+
+function diffComponentBudget(iconUrl: string | undefined, body: string | undefined, extra = 0): number {
+	const fixed =
+		1 + // container
+		(iconUrl ? 3 : 1) + // header
+		(body ? 2 : 0) + // separator + body text display
+		1 + // separator above the diff file list
+		1 + // closing separator
+		1 + // footer
+		2 + // separator + checks text display added by later updates
+		extra;
+	return Math.max(0, MAX_MESSAGE_COMPONENTS - fixed);
 }
 
 export default async function WebhookHandlerLoader(bot: DiscordBot): Promise<void> {
@@ -1582,7 +1621,16 @@ export default async function WebhookHandlerLoader(bot: DiscordBot): Promise<voi
 				addContainerHeader(container, repoLine, heading, repo.owner?.avatar_url);
 
 				const diffParts = diff
-					? formatDiff(diff, diffBudget(repoLine, heading, footer), linkByPath(changes))
+					? formatDiff(
+						diff,
+						diffBudget(repoLine, heading, footer),
+						linkByPath(changes),
+						diffComponentBudget(
+							repo.owner?.avatar_url,
+							undefined,
+							(payload.forced ? 1 : 0) + (includesLua ? 3 : 0)
+						)
+					)
 					: undefined;
 				if (diffParts && diffParts.files.length > 0) {
 					container.addSeparatorComponents(sep => sep);
@@ -1920,7 +1968,12 @@ export default async function WebhookHandlerLoader(bot: DiscordBot): Promise<voi
 
 		// Keep the body whole and shrink the diff to fit, rather than dropping it.
 		const diffParts = diff
-			? formatDiff(diff, diffBudget(repoLine, heading, prBody, footerContent), links)
+			? formatDiff(
+				diff,
+				diffBudget(repoLine, heading, prBody, footerContent),
+				links,
+				diffComponentBudget(repo.owner?.avatar_url, prBody)
+			)
 			: undefined;
 		addContainerHeader(container, repoLine, heading, repo.owner?.avatar_url);
 
@@ -2278,7 +2331,16 @@ export default async function WebhookHandlerLoader(bot: DiscordBot): Promise<voi
 				addContainerHeader(container, repoLine, heading, project.avatar_url ?? undefined);
 
 				const diffParts = diff
-					? formatDiff(diff, diffBudget(repoLine, heading, footer), linkByPath(changes))
+					? formatDiff(
+						diff,
+						diffBudget(repoLine, heading, footer),
+						linkByPath(changes),
+						diffComponentBudget(
+							project.avatar_url ?? undefined,
+							undefined,
+							includesLua ? 3 : 0
+						)
+					)
 					: undefined;
 				if (diffParts && diffParts.files.length > 0) {
 					container.addSeparatorComponents(sep => sep);
@@ -2425,7 +2487,12 @@ export default async function WebhookHandlerLoader(bot: DiscordBot): Promise<voi
 
 		// Keep the body whole and shrink the diff to fit, rather than dropping it.
 		const diffParts = diff
-			? formatDiff(diff, diffBudget(repoLine, heading, mrBody, footerContent), links)
+			? formatDiff(
+				diff,
+				diffBudget(repoLine, heading, mrBody, footerContent),
+				links,
+				diffComponentBudget(mr.target.avatar_url ?? undefined, mrBody)
+			)
 			: undefined;
 		addContainerHeader(container, repoLine, heading, mr.target.avatar_url ?? undefined);
 
