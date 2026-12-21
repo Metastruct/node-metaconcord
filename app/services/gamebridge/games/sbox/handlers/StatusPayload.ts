@@ -6,6 +6,7 @@ import type {
 	SboxPlayer,
 } from "#/app/services/gamebridge/games/sbox/SboxConnection.ts";
 import { logger } from "#lib/logger";
+import { renderPlayerListImage } from "../../../renderPlayerList.ts";
 import Payload from "./Payload.ts";
 import type { StatusRequest } from "./structures/index.ts";
 import requestSchema from "./structures/StatusRequest.json" with { type: "json" };
@@ -130,6 +131,17 @@ export default class StatusPayload extends Payload {
 					current_defcon === 1 ? " (Restricted Access)" : ""
 				}\` <a:ALERTA:843518761160015933>`;
 
+			let playerListImage: Buffer | undefined;
+			if (count > 0) {
+				try {
+					playerListImage = await renderPlayerListImage(current_players);
+					server.playerListImage = playerListImage;
+				} catch (error) {
+					log.warn(error, "failed to render sbox player list");
+					playerListImage = server.playerListImage;
+				}
+			}
+
 			let backgroundImage: string | undefined = mapChanged
 				? undefined
 				: server.status.backgroundImage;
@@ -158,6 +170,13 @@ export default class StatusPayload extends Payload {
 			}
 
 			container.addSeparatorComponents(sep => sep);
+
+			if (playerListImage) {
+				container.addMediaGalleryComponents(gallery =>
+					gallery.addItems(item => item.setURL("attachment://players.png"))
+				);
+				container.addSeparatorComponents(sep => sep);
+			}
 
 			container.addActionRowComponents(row =>
 				row.setComponents(
@@ -195,9 +214,17 @@ export default class StatusPayload extends Payload {
 			server.status.backgroundImage = backgroundImage;
 			server.status.players = current_players;
 
-			const attachments = backgroundImage
-				? [new Discord.AttachmentBuilder(backgroundImage, { name: "background.png" })]
-				: [];
+			const attachments: Discord.AttachmentBuilder[] = [];
+			if (backgroundImage) {
+				attachments.push(
+					new Discord.AttachmentBuilder(backgroundImage, { name: "background.png" })
+				);
+			}
+			if (playerListImage) {
+				attachments.push(
+					new Discord.AttachmentBuilder(playerListImage, { name: "players.png" })
+				);
+			}
 
 			await server.postOrEditStatusMessage(
 				[container],
