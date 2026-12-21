@@ -94,7 +94,7 @@ type MessageComponent =
 	| Discord.APIActionRowComponent<Discord.APIComponentInMessageActionRow>;
 
 // Tracks the commit-push message state for a given commit for a short while so a
-// later check_run/check_suite completion can be appended to it in place via edit,
+// later workflow_run completion can be appended to it in place via edit,
 // instead of flooding the channel with a separate message per check result.
 interface TrackedCommitMessage {
 	key: string;
@@ -1433,7 +1433,7 @@ export default async function WebhookHandlerLoader(bot: DiscordBot): Promise<voi
 
 		const containers: Discord.ContainerBuilder[] = [];
 		// parallel to `containers`; the commit sha each container's message should be
-		// tracked under so a later check_run/check_suite completion can edit it in place
+		// tracked under so a later workflow_run completion can edit it in place
 		const commitShas: Array<string | undefined> = [];
 
 		const onDefaultBranch = branch === repo.default_branch;
@@ -2395,7 +2395,7 @@ export default async function WebhookHandlerLoader(bot: DiscordBot): Promise<voi
 	const GITLAB_TERMINAL_PIPELINE_STATUSES = new Set(["success", "failed", "canceled", "skipped"]);
 
 	// Gitlab fires the pipeline hook on every status transition (pending, running, ...),
-	// not just once at the end like Github's check_suite.completed, so only terminal
+	// not just once at the end like Github's workflow_run.completed, so only terminal
 	// statuses are acted on here - otherwise every push would flood in-progress updates.
 	async function GitlabPipelineHandler(body: WebhookPipelineEventSchema): Promise<void> {
 		const pipe = body.object_attributes;
