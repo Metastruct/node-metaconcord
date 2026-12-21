@@ -90,25 +90,37 @@ function getCheckTarget(pullRequests: Array<{ number: number }>, headBranch: str
 
 // diffs at or below this size are shown expanded instead of behind a click
 const AUTO_EXPAND_DIFF_CHARS = 500;
+// max files to build a link + diff for
+const MAX_DIFF_FILES = 16;
 
-function buildDiffCollapsible(diffBody: string): Discord.APICollapsibleComponent {
-	return {
+// ContainerBuilder.toJSON() calls toJSON() on every child, and the builders lib has
+// no Collapsible builder yet, so nested collapsibles are plain API components that
+// carry a self-serializing toJSON.
+type NestedCollapsible = Discord.APICollapsibleComponent & { toJSON(): Discord.APICollapsibleComponent };
+
+function buildDiffCollapsible(diffBody: string): NestedCollapsible {
+	const component: Discord.APICollapsibleComponent = {
 		type: Discord.ComponentType.Collapsible,
 		items: [
 			{
-				label: "Show diff",
+				label: "diff",
 				expanded: diffBody.length <= AUTO_EXPAND_DIFF_CHARS,
 				components: [{ type: Discord.ComponentType.TextDisplay, content: diffBody }],
 			},
 		],
 	};
+	return Object.assign(component, { toJSON: () => component });
+}
+
+// ContainerBuilder has no adder for components the builders lib doesn't model yet.
+function addNestedComponent(container: Discord.ContainerBuilder, component: NestedCollapsible): void {
+	(container.components as unknown as NestedCollapsible[]).push(component);
 }
 
 type MessageComponent =
 	| Discord.ContainerBuilder
 	| Discord.TextDisplayBuilder
-	| Discord.APIActionRowComponent<Discord.APIComponentInMessageActionRow>
-	| Discord.APICollapsibleComponent;
+	| Discord.APIActionRowComponent<Discord.APIComponentInMessageActionRow>;
 
 // Tracks the commit-push message state for a given commit for a short while so a
 // later workflow_run completion can be appended to it in place via edit,
@@ -153,8 +165,7 @@ type StoredComponent =
 	| Discord.APITextDisplayComponent
 	| Discord.APIActionRowComponent<
 		Discord.APIComponentInMessageActionRow
-	>
-	| Discord.APICollapsibleComponent;
+	>;
 
 function serializeComponent(component: MessageComponent): StoredComponent {
 	return (
@@ -166,15 +177,23 @@ function serializeComponent(component: MessageComponent): StoredComponent {
 
 function restoreComponent(component: StoredComponent): MessageComponent {
 	switch (component.type) {
-		case Discord.ComponentType.Container:
-			return new Discord.ContainerBuilder(component);
+		case Discord.ComponentType.Container: {
+			// ContainerBuilder's constructor throws on type-24 children (the builders lib
+			// has no Collapsible builder yet), so children are re-attached one by one to
+			// keep their order.
+			const builder = new Discord.ContainerBuilder({ ...component, components: [] });
+			for (const child of component.components) {
+				if (child.type === Discord.ComponentType.Collapsible)
+					addNestedComponent(builder, Object.assign(child, { toJSON: () => child }));
+				else builder.spliceComponents(builder.components.length, 0, child);
+			}
+			return builder;
+		}
 
 		case Discord.ComponentType.TextDisplay:
 			return new Discord.TextDisplayBuilder(component);
 
 		case Discord.ComponentType.ActionRow:
-			return component;
-		case Discord.ComponentType.Collapsible:
 			return component;
 
 		default:
@@ -818,30 +837,33 @@ function sampleBlock(content: string[], budget: number): string[] {
 	return shown;
 }
 
-// Renders each file as its own ```diff block under a subtext label. Fits into
-// `budget` chars, keeping every label + fence and sharing the rest fairly, so one
-// big diff can't push the others out. Callers place the result in one TextDisplay.
-function formatDiff(text: string, budget: number, links?: Map<string, string>): string {
+// Renders each changed file as a clickable path link plus its own collapsible diff.
+// The diff bodies are water-filled across files so one big diff can't push the others
+// out, and the file count is capped so the component count stays under the API limit.
+interface DiffFileEntry {
+	link: string;
+	diff: string;
+}
+
+interface DiffParts {
+	files: DiffFileEntry[];
+	overflow: string;
+}
+
+function formatDiff(text: string, budget: number, links?: Map<string, string>): DiffParts {
 	const files = parseDiffFiles(text);
-	if (files.length === 0) return "";
+	if (files.length === 0) return { files: [], overflow: "" };
 	const blocks = buildDiffBlocks(files);
 
-	// Every file keeps its label; only the diff content is budgeted, so a big
-	// diff never hides the fact that a file changed.
-	const labelCost = () => blocks.reduce(
-		(n, block) => n + diffLabel(block.file, 0, links?.get(block.file.path)).length + 1,
-		0);
-
-	// Only shed files if there are so many that even the labels don't fit.
+	// Cap the number of files so we don't blow past the 40-component-per-message limit.
 	let dropped = 0;
-	while (blocks.length > 1 && labelCost() > budget) {
+	while (blocks.length > MAX_DIFF_FILES) {
 		blocks.pop();
 		dropped++;
 	}
-	if (labelCost() > budget) return "";
 
 	const shown: string[][] = blocks.map(() => []);
-	let remaining = budget - labelCost();
+	let remaining = budget;
 	const pending = blocks.map((_, i) => i).filter(i => blocks[i].content.length > 0);
 
 	// Water-filling: equal share per file, leftovers flow to the bigger ones.
@@ -867,23 +889,16 @@ function formatDiff(text: string, budget: number, links?: Map<string, string>): 
 		break;
 	}
 
-	const rendered = blocks
-		.map((block, i) => {
-			const changed = shown[i].filter(isChangedLine).length;
-			// don't open a block for context-only output; just show the label
-			const label = diffLabel(
-				block.file,
-				changed > 0 ? changed : block.file.maxChanges,
-				links?.get(block.file.path)
-			);
-			return changed > 0
-				? `${label}\n\`\`\`diff\n${shown[i].join("\n")}\n\`\`\``
-				: label;
-		})
-		.join("\n");
+	const entries = blocks.map((block, i) => {
+		const changed = shown[i].filter(isChangedLine).length;
+		return {
+			link: diffLabel(block.file, changed > 0 ? changed : block.file.maxChanges, links?.get(block.file.path)),
+			diff: changed > 0 ? `\`\`\`diff\n${shown[i].join("\n")}\n\`\`\`` : "",
+		};
+	});
 
-	const note = dropped > 0 ? `... and ${dropped} more file${dropped > 1 ? "s" : ""}` : "";
-	return [rendered, note].filter(Boolean).join("\n");
+	const overflow = dropped > 0 ? `... and ${dropped} more file${dropped > 1 ? "s" : ""}` : "";
+	return { files: entries, overflow };
 }
 
 // Uses the authenticated Octokit client (GitHub App install token) instead of an
@@ -1455,7 +1470,6 @@ export default async function WebhookHandlerLoader(bot: DiscordBot): Promise<voi
 		// parallel to `containers`; the commit sha each container's message should be
 		// tracked under so a later workflow_run completion can edit it in place
 		const commitShas: Array<string | undefined> = [];
-		const diffCollapsibles: Array<Discord.APICollapsibleComponent | undefined> = [];
 
 		const onDefaultBranch = branch === repo.default_branch;
 		const repoLabel = onDefaultBranch
@@ -1485,7 +1499,6 @@ export default async function WebhookHandlerLoader(bot: DiscordBot): Promise<voi
 
 			containers.push(container);
 			commitShas.push(payload.head_commit?.id ?? commits.at(-1)?.id);
-			diffCollapsibles.push(undefined);
 		} else {
 			for (const commit of commits) {
 				const changes = GetGithubChanges(
@@ -1527,7 +1540,6 @@ export default async function WebhookHandlerLoader(bot: DiscordBot): Promise<voi
 
 					containers.push(container);
 					commitShas.push(commit.id);
-					diffCollapsibles.push(undefined);
 					continue;
 				}
 
@@ -1557,16 +1569,25 @@ export default async function WebhookHandlerLoader(bot: DiscordBot): Promise<voi
 
 				addContainerHeader(container, repoLine, heading, repo.owner?.avatar_url);
 
-				const diffBody = diff
+				const diffParts = diff
 					? formatDiff(diff, diffBudget(repoLine, heading, footer), linkByPath(changes))
 					: undefined;
+				if (diffParts && diffParts.files.length > 0) {
+					container.addSeparatorComponents(sep => sep);
+					for (const file of diffParts.files) {
+						container.addTextDisplayComponents(text => text.setContent(file.link));
+						if (file.diff)
+							addNestedComponent(container, buildDiffCollapsible(file.diff));
+					}
+					if (diffParts.overflow)
+						container.addTextDisplayComponents(text => text.setContent(diffParts.overflow));
+				}
 
 				container.addSeparatorComponents(sep => sep.setDivider(false));
 				container.addTextDisplayComponents(text => text.setContent(footer));
 
 				containers.push(container);
 				commitShas.push(commit.id);
-				diffCollapsibles.push(diffBody ? buildDiffCollapsible(diffBody) : undefined);
 			}
 		}
 
@@ -1612,8 +1633,6 @@ export default async function WebhookHandlerLoader(bot: DiscordBot): Promise<voi
 				const messageComponents: MessageComponent[] = [];
 				if (i === 0 && forcePushText) messageComponents.push(forcePushText);
 				messageComponents.push(containers[i]);
-				const collapsible = diffCollapsibles[i];
-				if (collapsible) messageComponents.push(collapsible);
 				if (includesLua && i === containers.length - 1) messageComponents.push(actionRow);
 
 				const sha = commitShas[i];
@@ -1631,9 +1650,6 @@ export default async function WebhookHandlerLoader(bot: DiscordBot): Promise<voi
 			const messageComponents: MessageComponent[] = [];
 			if (forcePushText) messageComponents.push(forcePushText);
 			messageComponents.push(...containers);
-			for (const collapsible of diffCollapsibles) {
-				if (collapsible) messageComponents.push(collapsible);
-			}
 			if (includesLua) messageComponents.push(actionRow);
 
 			const sha = commitShas[0];
@@ -1891,33 +1907,40 @@ export default async function WebhookHandlerLoader(bot: DiscordBot): Promise<voi
 		const footerContent = `-# PR #${pr.number} ${action} by ${payload.sender.login ?? "unknown"}`;
 
 		// Keep the body whole and shrink the diff to fit, rather than dropping it.
-		const diffBody = diff
+		const diffParts = diff
 			? formatDiff(diff, diffBudget(repoLine, heading, prBody, footerContent), links)
-			: "";
+			: undefined;
 		addContainerHeader(container, repoLine, heading, repo.owner?.avatar_url);
 
 		if (prBody) {
 			container.addSeparatorComponents(sep => sep);
 			container.addTextDisplayComponents(text => text.setContent(prBody));
 		}
-
+		if (diffParts && diffParts.files.length > 0) {
+			container.addSeparatorComponents(sep => sep);
+			for (const file of diffParts.files) {
+				container.addTextDisplayComponents(text => text.setContent(file.link));
+				if (file.diff)
+					addNestedComponent(container, buildDiffCollapsible(file.diff));
+			}
+			if (diffParts.overflow)
+				container.addTextDisplayComponents(text => text.setContent(diffParts.overflow));
+		}
 
 		container.addSeparatorComponents(sep => sep.setDivider(false));
 		container.addTextDisplayComponents(text => text.setContent(footerContent));
-		const diffCollapsible = diffBody ? buildDiffCollapsible(diffBody) : undefined;
-		const messageComponents: MessageComponent[] = diffCollapsible ? [container, diffCollapsible] : [container];
 
 		const msg = await webhook
 			.send({
 				...BaseEmbed,
 				username: payload.sender?.name ?? payload.sender?.login ?? "unknown",
 				avatarURL: payload.sender?.avatar_url,
-				components: messageComponents,
+				components: [container],
 				flags: Discord.MessageFlags.IsComponentsV2,
 			})
 			.catch(log.error.bind(log));
 
-		if (msg) await trackCommitMessage(localDB.db, pr.head.sha, msg.id, messageComponents, container);
+		if (msg) await trackCommitMessage(localDB.db, pr.head.sha, msg.id, [container], container);
 	}
 
 	GitHub().on("pull_request", async event => {
@@ -2188,7 +2211,6 @@ export default async function WebhookHandlerLoader(bot: DiscordBot): Promise<voi
 		let includesLua = false;
 		const containers: Discord.ContainerBuilder[] = [];
 		const commitShas: Array<string | undefined> = [];
-		const diffCollapsibles: Array<Discord.APICollapsibleComponent | undefined> = [];
 
 		if (commits.length > MAX_COMMITS) {
 			const container = new Discord.ContainerBuilder().setAccentColor(0xFF_D7_00);
@@ -2203,7 +2225,6 @@ export default async function WebhookHandlerLoader(bot: DiscordBot): Promise<voi
 
 			containers.push(container);
 			commitShas.push(body.checkout_sha || commits.at(-1)?.id);
-			diffCollapsibles.push(undefined);
 		} else {
 			for (const commit of commits) {
 				const added = commit.added ?? [];
@@ -2244,16 +2265,25 @@ export default async function WebhookHandlerLoader(bot: DiscordBot): Promise<voi
 
 				addContainerHeader(container, repoLine, heading, project.avatar_url ?? undefined);
 
-				const diffBody = diff
+				const diffParts = diff
 					? formatDiff(diff, diffBudget(repoLine, heading, footer), linkByPath(changes))
 					: undefined;
+				if (diffParts && diffParts.files.length > 0) {
+					container.addSeparatorComponents(sep => sep);
+					for (const file of diffParts.files) {
+						container.addTextDisplayComponents(text => text.setContent(file.link));
+						if (file.diff)
+							addNestedComponent(container, buildDiffCollapsible(file.diff));
+					}
+					if (diffParts.overflow)
+						container.addTextDisplayComponents(text => text.setContent(diffParts.overflow));
+				}
 
 				container.addSeparatorComponents(sep => sep.setDivider(false));
 				container.addTextDisplayComponents(text => text.setContent(footer));
 
 				containers.push(container);
 				commitShas.push(commit.id);
-				diffCollapsibles.push(diffBody ? buildDiffCollapsible(diffBody) : undefined);
 			}
 		}
 
@@ -2289,8 +2319,6 @@ export default async function WebhookHandlerLoader(bot: DiscordBot): Promise<voi
 		if (containers.length > 1) {
 			for (let i = 0; i < containers.length; i++) {
 				const messageComponents: MessageComponent[] = [containers[i]];
-				const collapsible = diffCollapsibles[i];
-				if (collapsible) messageComponents.push(collapsible);
 				if (actionRow && i === containers.length - 1) messageComponents.push(actionRow);
 
 				const sha = commitShas[i];
@@ -2303,9 +2331,6 @@ export default async function WebhookHandlerLoader(bot: DiscordBot): Promise<voi
 			}
 		} else {
 			const messageComponents: MessageComponent[] = [...containers];
-			for (const collapsible of diffCollapsibles) {
-				if (collapsible) messageComponents.push(collapsible);
-			}
 			if (actionRow) messageComponents.push(actionRow);
 
 			const sha = commitShas[0];
@@ -2387,34 +2412,41 @@ export default async function WebhookHandlerLoader(bot: DiscordBot): Promise<voi
 		const footerContent = `-# MR !${mr.iid} ${action} by ${body.user.username}`;
 
 		// Keep the body whole and shrink the diff to fit, rather than dropping it.
-		const diffBody = diff
+		const diffParts = diff
 			? formatDiff(diff, diffBudget(repoLine, heading, mrBody, footerContent), links)
-			: "";
+			: undefined;
 		addContainerHeader(container, repoLine, heading, mr.target.avatar_url ?? undefined);
 
 		if (mrBody) {
 			container.addSeparatorComponents(sep => sep);
 			container.addTextDisplayComponents(text => text.setContent(mrBody));
 		}
-
+		if (diffParts && diffParts.files.length > 0) {
+			container.addSeparatorComponents(sep => sep);
+			for (const file of diffParts.files) {
+				container.addTextDisplayComponents(text => text.setContent(file.link));
+				if (file.diff)
+					addNestedComponent(container, buildDiffCollapsible(file.diff));
+			}
+			if (diffParts.overflow)
+				container.addTextDisplayComponents(text => text.setContent(diffParts.overflow));
+		}
 
 		container.addSeparatorComponents(sep => sep.setDivider(false));
 		container.addTextDisplayComponents(text => text.setContent(footerContent));
-		const diffCollapsible = diffBody ? buildDiffCollapsible(diffBody) : undefined;
-		const messageComponents: MessageComponent[] = diffCollapsible ? [container, diffCollapsible] : [container];
 
 		const msg = await destWebhook
 			.send({
 				...BaseEmbed,
 				username: body.user.name,
 				avatarURL: body.user.avatar_url,
-				components: messageComponents,
+				components: [container],
 				flags: Discord.MessageFlags.IsComponentsV2,
 			})
 			.catch(log.error.bind(log));
 
 		if (msg && mr.last_commit)
-			await trackCommitMessage(localDB.db, mr.last_commit.id, msg.id, messageComponents, container);
+			await trackCommitMessage(localDB.db, mr.last_commit.id, msg.id, [container], container);
 	}
 
 	const GITLAB_TERMINAL_PIPELINE_STATUSES = new Set(["success", "failed", "canceled", "skipped"]);
