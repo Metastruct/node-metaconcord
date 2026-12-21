@@ -336,11 +336,22 @@ function updateTrackedCheck(
 
 		await writeEntry(db, tracked);
 
-		await webhook.editMessage(tracked.messageId, {
-			components: tracked.components,
-			flags: Discord.MessageFlags.IsComponentsV2,
-			allowedMentions: { parse: [] },
-		});
+		try {
+			await webhook.editMessage(tracked.messageId, {
+				components: tracked.components,
+				flags: Discord.MessageFlags.IsComponentsV2,
+				allowedMentions: { parse: [] },
+			});
+		} catch (error) {
+			if (error instanceof Discord.DiscordAPIError && error.code === 10_008) {
+				await db
+					.deleteFrom("webhook_commit_messages")
+					.where("commit_key", "=", key)
+					.execute();
+				return false;
+			}
+			throw error;
+		}
 
 		return true;
 	});
