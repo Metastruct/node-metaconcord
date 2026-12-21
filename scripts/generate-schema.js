@@ -17,6 +17,7 @@ const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const structureDirs = [
 	"app/services/gamebridge/games/gmod/handlers/structures",
 	"app/services/gamebridge/games/minecraft/handlers/structures",
+	"app/services/gamebridge/games/sbox/handlers/structures",
 ];
 
 for (const relDir of structureDirs) {

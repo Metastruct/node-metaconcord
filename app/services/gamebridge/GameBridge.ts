@@ -9,6 +9,8 @@ import { attachMinecraft } from "./games/minecraft/index.ts";
 import type MinecraftConnection from "./games/minecraft/MinecraftConnection.ts";
 import { attachResonite } from "./games/resonite/index.ts";
 import type ResoniteConnection from "./games/resonite/ResoniteConnection.ts";
+import { attachSbox } from "./games/sbox/index.ts";
+import type SboxConnection from "./games/sbox/SboxConnection.ts";
 import { attachSS13 } from "./games/ss13/index.ts";
 import type SS13Connection from "./games/ss13/SS13Connection.ts";
 import { attachVRChat } from "./games/vrchat/index.ts";
@@ -47,6 +49,7 @@ export default class GameBridge extends Service.withDependencies({ hard: ["WebAp
 		gmod: new Map<number, GmodConnection>(),
 		minecraft: new Map<number, MinecraftConnection>(),
 		resonite: new Map<number, ResoniteConnection>(),
+		sbox: new Map<number, SboxConnection>(),
 		ss13: new Map<number, SS13Connection>(),
 		vrchat: new Map<number, VRChatConnection>(),
 	};
@@ -87,5 +90,6 @@ export default class GameBridge extends Service.withDependencies({ hard: ["WebAp
 		attachSS13(this);
 		attachMinecraft(this, router);
 		attachVRChat(this);
+		attachSbox(this, router);
 	}
 }
