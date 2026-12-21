@@ -1483,7 +1483,7 @@ export default async function WebhookHandlerLoader(bot: DiscordBot): Promise<voi
 				}${
 					commit.author.name === commit.committer.name
 						? ""
-						: `, committed by ${commit.committer.username ?? commit.committer.name}`
+						: ` authored by ${commit.committer.username ?? commit.committer.name}`
 				}${formatCoAuthors(commit.message, commit.author.email)}`;
 
 				const container = new Discord.ContainerBuilder().setAccentColor(
