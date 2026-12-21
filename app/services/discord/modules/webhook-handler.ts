@@ -89,7 +89,7 @@ function getCheckTarget(pullRequests: Array<{ number: number }>, headBranch: str
 }
 
 // diffs at or below this size are shown expanded instead of behind a click
-const AUTO_EXPAND_DIFF_CHARS = 600;
+const AUTO_EXPAND_DIFF_CHARS = 800;
 // max files to build a link + diff for
 const MAX_DIFF_FILES = 16;
 
