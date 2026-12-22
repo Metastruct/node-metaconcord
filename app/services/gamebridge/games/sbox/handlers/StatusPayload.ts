@@ -175,21 +175,7 @@ export default class StatusPayload extends Payload {
 				container.addMediaGalleryComponents(gallery =>
 					gallery.addItems(item => item.setURL("attachment://players.png"))
 				);
-				container.addSeparatorComponents(sep => sep);
 			}
-
-			container.addActionRowComponents(row =>
-				row.setComponents(
-					new Discord.ButtonBuilder()
-						.setStyle(Discord.ButtonStyle.Link)
-						.setLabel("Connect")
-						.setURL(
-							`https://metastruct.net/${
-								server.config.label ? "join/" + server.config.label : ""
-							}`
-						)
-				)
-			);
 
 			// footer
 			container.addSeparatorComponents(sep => sep);
