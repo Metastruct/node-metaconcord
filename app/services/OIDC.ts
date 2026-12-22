@@ -16,7 +16,7 @@ import jwksSchema from "#/schemas/jwks.schema.json" with { type: "json" };
 import { logger } from "#lib/logger";
 import type { Container } from "../Container.ts";
 import { Service } from "../Service.ts";
-import { EMAIL_LOGIN_PROVIDERS } from "./Accounts.ts";
+import { Accounts, EMAIL_LOGIN_PROVIDERS } from "./Accounts.ts";
 import type { LocalDB } from "./sql/LocalDB.ts";
 import { getSessionAccountId } from "./webapp/api/auth/session.ts";
 
@@ -27,6 +27,9 @@ const log = logger(import.meta);
 
 const esc = (value: unknown) =>
 	String(value).replaceAll(/[&<>"]/g, ch => `&#${ch.codePointAt(0)};`);
+
+const wantsSteam = (scopes: string | undefined): boolean =>
+	scopes?.split(" ").includes("steam") ?? false;
 
 const ajv = new Ajv();
 AjvFormats.default(ajv);
@@ -89,6 +92,8 @@ export class OIDC extends Service.withDependencies({ hard: ["WebApp", "LocalDB",
 			claims: {
 				profile: ["name", "displayName", "preferred_username", "roles"],
 				email: ["email", "email_verified"],
+				// for sites about players, the interaction below makes sure there is a link
+				steam: ["steamid", "steam_avatar"],
 			},
 			extraTokenClaims: async (_ctx, token) =>
 				"accountId" in token && token.accountId
@@ -131,6 +136,12 @@ export class OIDC extends Service.withDependencies({ hard: ["WebApp", "LocalDB",
 							// some clients refuse logins unless this is explicitly true,
 							// absent is not good enough
 							claims.email_verified = true;
+						}
+						const steam = Accounts.verifiedLink(account, "steam");
+						if (steam && wantsSteam(scope)) {
+							claims.steamid = steam.providerId;
+							// empty when Steam's API was down during the login
+							if (steam.avatar) claims.steam_avatar = steam.avatar;
 						}
 						return claims;
 					},
@@ -296,11 +307,27 @@ export class OIDC extends Service.withDependencies({ hard: ["WebApp", "LocalDB",
 				};
 			};
 			const needsEmail = interaction.params.scope?.includes("email") ?? false;
+			const needsSteam = wantsSteam(interaction.params.scope);
+			// a Steam login has no email, sites that want both get the Steam link in a second step
+			const steamOnly = needsSteam && !needsEmail;
 			const account = accountId ? await accounts.get(accountId) : undefined;
 			const hasEmail =
 				!!account && account.links.some(link => link.emailVerified && link.email);
 			if (!account || (needsEmail && !hasEmail)) {
-				res.type("html").send(loginPickerPage(req.params.uid, !account));
+				let message = "Pick any platform. Others can be linked afterwards from your profile.";
+				if (account) {
+					message = "You are logged in, but this site needs a login with a verified email. Continue with one of these to link it to your account.";
+				} else if (steamOnly) {
+					message = "This site needs to know your Steam account.";
+				}
+				res.type("html").send(
+					loginPickerPage(req.params.uid, message, steamOnly ? ["steam"] : SSO_LOGIN_PROVIDERS)
+				);
+				return;
+			}
+			if (needsSteam && !Accounts.verifiedLink(account, "steam")) {
+				const message = "You are logged in, but this site needs to know your Steam account. Continue with Steam to link it to your account.";
+				res.type("html").send(loginPickerPage(req.params.uid, message, ["steam"]));
 				return;
 			}
 			try {
@@ -393,10 +420,10 @@ function expiredPage(): string {
 </html>`;
 }
 
-function loginPickerPage(uid: string, fresh = true): string {
+function loginPickerPage(uid: string, message: string, providers: readonly string[]): string {
 	const uidSafe = /^[a-zA-Z0-9_-]+$/.test(uid) ? uid : "";
 	const redirect = encodeURIComponent(`/oauth/interaction/${uidSafe}`);
-	const buttons = SSO_LOGIN_PROVIDERS.map(
+	const buttons = providers.map(
 		provider =>
 			`<a class="provider" style="background:${LOGIN_PICKER_COLORS[provider] ?? "#444"}" href="/auth/${provider}?redirect=${redirect}&target=self"><img src="/dashboard/static/icons/${provider}.svg" alt="" aria-hidden="true">Continue with ${LOGIN_PICKER_LABELS[provider] ?? provider}</a>`
 	).join("\n\t\t");
@@ -428,7 +455,7 @@ function loginPickerPage(uid: string, fresh = true): string {
 <body>
 	<main>
 		<h1>Log in</h1>
-		<p>${fresh ? "Pick any platform. Others can be linked afterwards from your profile." : "You are logged in, but this site needs a login with a verified email. Continue with one of these to link it to your account."}</p>
+		<p>${message}</p>
 		${buttons}
 	</main>
 </body>

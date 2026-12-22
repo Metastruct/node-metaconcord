@@ -33,6 +33,16 @@ const PORT = 8680;
 OIDCConfig.issuer = `http://localhost:${PORT}`;
 OIDCConfig.cookieKeys = process.env.OIDC_TEST_COOKIE_KEY ?? crypto.randomBytes(32).toString("hex");
 
+// a client of a site about players: no email, but it needs to know the Steam account
+const steamClient = {
+	...OIDCConfig.clients[0],
+	client_id: "steamsite",
+	client_secret: crypto.randomBytes(24).toString("hex"),
+	redirect_uris: ["https://steamsite.example/callback"],
+	scope: "openid profile steam",
+};
+OIDCConfig.clients.push(steamClient);
+
 const accountsStore = new Map(
 	[1, 2].map(id => [
 		id,
@@ -57,6 +67,32 @@ const accountsStore = new Map(
 		},
 	])
 );
+accountsStore.set(3, {
+	id: 3,
+	displayName: "Steam User",
+	roles: [],
+	sessionVersion: 1,
+	links: [
+		{
+			provider: "steam",
+			providerId: "76561197960265728",
+			name: "steamer",
+			avatar: "https://avatars.example/3.jpg",
+			source: "openid",
+		},
+	],
+} as never);
+// imported links were never proven, so they must not count
+accountsStore.set(4, {
+	id: 4,
+	displayName: "Imported User",
+	roles: [],
+	sessionVersion: 1,
+	links: [
+		{ provider: "discord", providerId: "90004", name: "disc4", source: "oauth" },
+		{ provider: "steam", providerId: "76561197960265729", name: "maybe", source: "import" },
+	],
+} as never);
 
 class FakeAccounts extends Service.withoutDependencies {
 	override readonly name = "Accounts";
@@ -145,7 +181,7 @@ async function getWithCookies(url: URL | string, cookie?: string): Promise<Respo
 		const location = res.headers.get("location");
 		if (!location || res.status >= 400) return res;
 		const next = new URL(location, current);
-		if (next.origin === new URL(redirectUri).origin) return res;
+		if (next.origin !== new URL(OIDCConfig.issuer).origin) return res;
 		current = next;
 	}
 	throw new Error("too many redirects");
@@ -373,6 +409,77 @@ async function main(): Promise<void> {
 			shadowedLocation.startsWith(redirectUri) &&
 				!!new URL(shadowedLocation).searchParams.get("code"),
 			`status ${shadowed.status}: ${shadowedLocation}`
+		);
+
+		// 9. the steam scope
+		const steamAuthUrl = new URL(authUrl);
+		steamAuthUrl.searchParams.set("client_id", steamClient.client_id);
+		steamAuthUrl.searchParams.set("redirect_uri", steamClient.redirect_uris[0]);
+		steamAuthUrl.searchParams.set("scope", steamClient.scope);
+		const pickerOf = async (accountId?: number) => {
+			const res = await getWithCookies(
+				steamAuthUrl,
+				accountId === undefined ? undefined : sessionCookie(accountId)
+			);
+			const html = res.headers.get("location") ? "" : await res.text();
+			return {
+				html,
+				providers: html.matchAll(/href="\/auth\/(\w+)\?/g).map(m => m[1]).toArray().join(","),
+			};
+		};
+		const steamLoggedOut = await pickerOf();
+		check("steam site offers a Steam login", steamLoggedOut.providers === "steam", steamLoggedOut.providers);
+		const steamUnlinked = await pickerOf(1);
+		check(
+			"account without Steam is asked to link it",
+			steamUnlinked.providers === "steam" && steamUnlinked.html.includes("You are logged in")
+		);
+		const steamImported = await pickerOf(4);
+		check("imported Steam link doesn't count", steamImported.providers === "steam");
+
+		const steamBack = await getWithCookies(steamAuthUrl, sessionCookie(3));
+		const steamCode = new URL(
+			steamBack.headers.get("location") ?? "about:blank"
+		).searchParams.get("code");
+		const steamTokens = (await (
+			await fetch(discovery.token_endpoint, {
+				method: "POST",
+				headers: {
+					"content-type": "application/x-www-form-urlencoded",
+					authorization: `Basic ${Buffer.from(`${steamClient.client_id}:${steamClient.client_secret}`).toString("base64")}`,
+				},
+				body: new URLSearchParams({
+					grant_type: "authorization_code",
+					code: steamCode ?? "",
+					redirect_uri: steamClient.redirect_uris[0],
+				}),
+			})
+		).json()) as { access_token?: string };
+		const steamInfo = (await (
+			await fetch(`${OIDCConfig.issuer}/oauth/userinfo`, {
+				headers: { authorization: `Bearer ${steamTokens.access_token}` },
+			})
+		).json()) as { steamid?: string; steam_avatar?: string; email?: string };
+		check(
+			"steam claims",
+			steamInfo.steamid === "76561197960265728" &&
+				steamInfo.steam_avatar === "https://avatars.example/3.jpg" &&
+				steamInfo.email === undefined,
+			JSON.stringify(steamInfo)
+		);
+		check(
+			"no steam claims without the scope",
+			!("steamid" in userinfo) && !("steam_avatar" in userinfo)
+		);
+		const scopeRes = await getWithCookies(
+			new URL(authUrl.href.replace("openid+email+profile", "openid+steam")),
+			sessionCookie(1)
+		);
+		check(
+			"a client can't ask for steam when its config doesn't allow it",
+			new URL(scopeRes.headers.get("location") ?? "about:blank").searchParams.get("error") ===
+				"invalid_scope",
+			scopeRes.headers.get("location") ?? String(scopeRes.status)
 		);
 	} finally {
 		await localDB.destroy();
