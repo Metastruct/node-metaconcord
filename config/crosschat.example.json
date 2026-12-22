@@ -1,0 +1,11 @@
+{
+	"serverId": 9,
+	"peers": [0, 2, 3, 4],
+	"topicPrefix": "crosschat/",
+	"mqtt": {
+		"server": "",
+		"port": 1883,
+		"username": "cc9",
+		"password": ""
+	}
+}

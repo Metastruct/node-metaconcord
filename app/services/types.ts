@@ -11,6 +11,7 @@ export const ServiceNames = [
 	"Data",
 	"DiscordBot",
 	"DiscordMetadata",
+	"Crosschat",
 	"Fluxer",
 	"GameBridge",
 	"Github",

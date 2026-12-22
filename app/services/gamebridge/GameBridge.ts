@@ -39,7 +39,7 @@ export interface GameBridgeEvents {
 	githubPullRequest: [payload: GitHubPullRequestPayload];
 }
 
-export default class GameBridge extends Service.withDependencies({ hard: ["WebApp", "Data"] }) {
+export default class GameBridge extends Service.withDependencies({ hard: ["WebApp", "Data"], soft: ["Crosschat"] }) {
 	override readonly name = "GameBridge";
 
 	webApp!: WebApp;

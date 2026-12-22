@@ -3,6 +3,7 @@ import type { Dependencies, Service } from "../Service.ts";
 import AccountsProvider, { type Accounts } from "./Accounts.ts";
 import AddonsProvider, { type Addons } from "./addons/index.ts";
 import BanProvider, { type Bans } from "./Bans.ts";
+import CrosschatProvider, { type Crosschat } from "./crosschat/index.ts";
 import DataProvider, { type Data } from "./Data.ts";
 import DiscordBotProvider, { type DiscordBot } from "./discord/index.ts";
 import DiscordMetadataProvider, { type DiscordMetadata } from "./DiscordMetadata.ts";
@@ -45,6 +46,7 @@ const SERVICE_GROUPS = {
 		Resonite: ResoniteProvider,
 		Addons: AddonsProvider,
 		DiscordBot: DiscordBotProvider,
+		Crosschat: CrosschatProvider,
 		Fluxer: FluxerProvider,
 		Markov: MarkovProvider,
 		Motd: MotdProvider,
@@ -104,6 +106,7 @@ export type ServiceMap = DefineServiceMap<{
 	Data: Data;
 	DiscordBot: DiscordBot;
 	DiscordMetadata: DiscordMetadata;
+	Crosschat: Crosschat;
 	Fluxer: Fluxer;
 	GameBridge: GameBridge;
 	Github: Github;
@@ -125,6 +128,7 @@ export { Bans } from "./Bans.ts";
 export { Data } from "./Data.ts";
 export { DiscordBot } from "./discord/index.ts";
 export { DiscordMetadata } from "./DiscordMetadata.ts";
+export { Crosschat } from "./crosschat/index.ts";
 export { Fluxer } from "./fluxer/index.ts";
 export { GameBridge } from "./gamebridge/index.ts";
 export { Github } from "./Github.ts";

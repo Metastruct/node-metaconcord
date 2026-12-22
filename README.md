@@ -68,6 +68,12 @@ npm run migrate:latest
 npm run migrate:make "rename starboard column"
 ```
 
+## Discord relay and crosschat
+
+The relay channel in Discord is server 9 on [crosschat](https://github.com/Metastruct/crosschat_mqtt), the MQTT chat between the game servers and the webchat (`app/services/crosschat`). Somebody who writes there joins right before their message, with the Steam account they linked, and leaves after 15 quiet minutes.
+
+`config/crosschat.json` has the broker login; with an empty `mqtt.server` it is off. A game server that isn't on crosschat, or lost it, uses the relay in the gamebridge (`ChatPayload`) instead, decided for every message.
+
 ## Accounts and website auth (metastruct.net)
 
 One account per person (`services/Accounts`, Postgres tables `accounts`, `account_links`, `link_codes`, created on start), with any number of linked platforms. Discord, Steam (OpenID), GitHub and GitLab log in and link through `/auth/<provider>`; Steam and Minecraft can also be linked from game chat: the profile page hands out a code and the player types `METACONCORD_LINK <code>` on any relayed server. The chat relays catch it before Discord sees it. The session is the `mcSession` cookie (30 days), resolved to the account on every request (`webapp/api/auth/session.ts`).
