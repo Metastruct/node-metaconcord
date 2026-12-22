@@ -44,6 +44,7 @@ export default class SboxConnection extends GameSocketConnection {
 	}
 
 	protected initialPresence(): void {
+		this.discord.user?.setAvatar("https://gitlab.com/metastruct/branding/-/raw/master/icons/seagull_sbox.png?inline=false");
 		this.setPresence("idle", { afk: true, state: "waiting for data" });
 	}
 
