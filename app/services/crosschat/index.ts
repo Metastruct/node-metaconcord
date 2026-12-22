@@ -51,7 +51,7 @@ export class Crosschat extends Service.withDependencies({
 	private readonly toGame = new OrderedQueue(logError);
 	private readonly toDiscord = new OrderedQueue(logError);
 	// from the clock, so that an id isn't given to somebody else after a restart
-	private nextId = Math.floor(Date.now() / 1000);
+	private nextId = Math.floor((Date.now() - Date.UTC(2025, 0, 1)) / 1000);
 
 	constructor(container: Container) {
 		super(container);
