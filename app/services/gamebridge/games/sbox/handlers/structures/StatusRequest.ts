@@ -18,6 +18,8 @@ export default interface StatusRequest extends PayloadRequest {
 		};
 		defcon?: number;
 		hostname?: string;
+		/** steam:// link that launches s&box and joins the server's lobby */
+		joinLink?: string;
 		players?: Array<{
 			steamId64: string;
 			avatar?: string;

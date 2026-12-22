@@ -303,6 +303,7 @@ export default async function serversAPI(webApp: WebApp): Promise<void> {
 				playerCount: server.status.players.length,
 				upSince: server.serverUpSince,
 				connect: {
+					url: server.joinLink,
 					ip: (Array.isArray(config.ip) ? config.ip[0] : config.ip) || undefined,
 					label: config.label || undefined,
 				},

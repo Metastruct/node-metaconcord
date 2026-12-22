@@ -25,6 +25,7 @@ export default class SboxConnection extends GameSocketConnection {
 	gamemodes!: string[];
 	hostname?: string;
 	serverUptime!: number;
+	joinLink?: string;
 	/** epoch ms the server booted, derived from serverUptime when it was received */
 	serverUpSince?: number;
 	mapUptime!: number;

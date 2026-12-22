@@ -25,6 +25,7 @@ function buildSignature(input: {
 	map: string;
 	gamemode: string;
 	defcon: number;
+	joinLink?: string;
 	players: Array<{ id: string; nick: string; isAfk?: boolean }>;
 }): unknown {
 	return {
@@ -44,6 +45,7 @@ export default class StatusPayload extends Payload {
 		const {
 			defcon,
 			hostname,
+			joinLink,
 			players,
 			mapName,
 			gamemode,
@@ -169,11 +171,25 @@ export default class StatusPayload extends Payload {
 				container.addTextDisplayComponents(text => text.setContent(desc));
 			}
 
+			const currentJoinLink = joinLink ?? server.joinLink;
+
 			container.addSeparatorComponents(sep => sep);
 
 			if (playerListImage) {
 				container.addMediaGalleryComponents(gallery =>
 					gallery.addItems(item => item.setURL("attachment://players.png"))
+				);
+				if (currentJoinLink)
+					container.addSeparatorComponents(sep => sep);
+			}
+
+			if (currentJoinLink) {
+				container.addActionRowComponents(row =>
+					row.setComponents(
+						new Discord.ButtonBuilder()
+							.setLabel("Connect")
+							.setURL(currentJoinLink)
+					)
 				);
 			}
 
@@ -197,6 +213,7 @@ export default class StatusPayload extends Payload {
 			}
 			server.serverUptime = current_serverUptime;
 			if (hostname) server.hostname = hostname;
+			server.joinLink = currentJoinLink;
 			server.status.backgroundImage = backgroundImage;
 			server.status.players = current_players;
 
@@ -220,6 +237,7 @@ export default class StatusPayload extends Payload {
 					map: current_map,
 					gamemode: gamemodeName,
 					defcon: current_defcon,
+					joinLink: server.joinLink,
 					players: current_players,
 				})
 			);

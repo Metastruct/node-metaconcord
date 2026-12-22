@@ -63,6 +63,10 @@
 						"hostname": {
 							"type": "string"
 						},
+						"joinLink": {
+							"description": "steam:// link that launches s&box and joins the server's lobby",
+							"type": "string"
+						},
 						"mapName": {
 							"type": "string"
 						},
