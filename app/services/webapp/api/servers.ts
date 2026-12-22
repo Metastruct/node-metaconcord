@@ -12,7 +12,7 @@ import vrchatConfig from "#config/vrchat.json" with { type: "json" };
  * Live server/instance list for the website, one group per game. Only games with
  * something online are included; disconnected servers are omitted.
  */
-export type ServerGame = "gmod" | "minecraft" | "ss13" | "resonite" | "vrchat";
+export type ServerGame = "gmod" | "minecraft" | "ss13" | "resonite" | "vrchat" | "sbox";
 
 export interface ServerPlayer {
 	id: string;
@@ -53,6 +53,7 @@ const GAME_LABELS: Record<ServerGame, string> = {
 	ss13: "Space Station 13",
 	resonite: "Resonite",
 	vrchat: "VRChat",
+	sbox: "s&box",
 };
 
 const DNS_TTL = 10 * 60 * 1000;
@@ -275,6 +276,41 @@ export default async function serversAPI(webApp: WebApp): Promise<void> {
 				entries: vrchat,
 			});
 		}
+
+		// s&box
+		const sbox: ServerEntry[] = [];
+		for (const server of bridge.servers.sbox.values()) {
+			if (server.disconnected || !server.wsConnection?.connected) continue;
+			const { config } = server;
+			const sandbox = server.gamemode?.folderName?.toLowerCase().includes("sandbox");
+			const extra: Record<string, string> = {};
+			if (server.hostname) extra.hostname = server.hostname;
+			if (server.defcon !== undefined && server.defcon !== 5)
+				extra.defcon = String(server.defcon);
+			sbox.push({
+				id: config.id,
+				key: `sbox-${config.id}`,
+				name: config.name,
+				map: server.mapName,
+				mode: sandbox ? undefined : server.gamemode?.name,
+				thumbnail: thumbnailUrl(baseUrl, server.status.backgroundImage),
+				players: server.status.players.map(p => ({
+					...basePlayer(p),
+					profileUrl: /^\d+$/.test(p.id)
+						? `https://steamcommunity.com/profiles/${p.id}`
+						: undefined,
+				})),
+				playerCount: server.status.players.length,
+				upSince: server.serverUpSince,
+				connect: {
+					ip: (Array.isArray(config.ip) ? config.ip[0] : config.ip) || undefined,
+					label: config.label || undefined,
+				},
+				extra: Object.keys(extra).length > 0 ? extra : undefined,
+			});
+		}
+		if (sbox.length > 0)
+			games.push({ game: "sbox", label: GAME_LABELS.sbox, kind: "server", entries: sbox });
 
 		res.set("Cache-Control", "public, max-age=5");
 		res.json({ games });
