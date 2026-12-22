@@ -20,6 +20,15 @@ export default function redirects(webApp: WebApp): void {
 		webApp.app.get(path, (_, res) => res.redirect(target));
 	}
 
+	webApp.app.get("/join/sbox/:lobby", (req, res) => {
+		const { lobby } = req.params;
+		if (!/^\d+$/.test(lobby)) {
+			res.status(404).send("unknown lobby");
+			return;
+		}
+		res.redirect(`steam://run/590830//+connect%20${lobby}/`);
+	});
+
 	// steam://connect redirect for a gmod server, by website label (eu1, us1...)
 	webApp.app.get("/join/:label{/:pwd}", async (req, res) => {
 		const label = req.params.label.toLowerCase();
