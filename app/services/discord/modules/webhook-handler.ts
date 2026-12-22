@@ -586,6 +586,10 @@ function diffLabel(file: DiffFile, shownChanges: number, link?: string): string 
 	return `${name} +${file.added} -${file.removed}${suffix}`;
 }
 
+function diffOverflowNote(dropped: number): string {
+	return dropped > 0 ? `... and ${dropped} more file${dropped > 1 ? "s" : ""}` : "";
+}
+
 interface DiffBlock {
 	file: DiffFile;
 	content: string[];
@@ -875,6 +879,19 @@ function formatDiff(
 	if (files.length === 0) return { files: [], overflow: "" };
 	const allBlocks = buildDiffBlocks(files);
 
+	// A file's widest link label carries a "showing N" note, longest just below
+	// maxChanges (the note disappears once everything is shown).
+	const labelReserve = (block: DiffBlock) => {
+		const file = block.file;
+		const shownChanges = file.maxChanges > 1 ? file.maxChanges - 1 : file.maxChanges;
+		return diffLabel(file, shownChanges, links?.get(file.path)).length;
+	};
+	// File links are separate text displays, but they still count toward the
+	// 4000-char text budget, so they're reserved before the diff bodies are sized.
+	const linkCost = (n: number) =>
+		allBlocks.slice(0, n).reduce((total, block) => total + labelReserve(block), 0) +
+		diffOverflowNote(allBlocks.length - n).length;
+
 	let maxFiles = Math.min(allBlocks.length, MAX_DIFF_FILES);
 	let withDiffs = maxFiles;
 	const componentCost = (n: number, diffs: number) =>
@@ -882,6 +899,8 @@ function formatDiff(
 		(n - diffs) * DIFF_LINK_COMPONENTS +
 		(allBlocks.length > n ? 1 : 0);
 	if (componentCost(maxFiles, withDiffs) > componentBudget) {
+		// Shed collapsibles from the tail first, keeping every link, and only drop
+		// files once bare links don't fit.
 		const spare =
 			componentBudget - maxFiles * DIFF_LINK_COMPONENTS - (allBlocks.length > maxFiles ? 1 : 0);
 		withDiffs = Math.max(
@@ -893,12 +912,19 @@ function formatDiff(
 			withDiffs = Math.min(withDiffs, maxFiles);
 		}
 	}
+	while (maxFiles > 0 && linkCost(maxFiles) > budget) {
+		maxFiles--;
+		withDiffs = Math.min(withDiffs, maxFiles);
+	}
+	if (maxFiles === 0) return { files: [], overflow: "" };
 
 	const blocks = allBlocks.slice(0, maxFiles);
 
 	const shown: string[][] = blocks.map(() => []);
-	let remaining = budget;
-	const pending = blocks.map((_, i) => i).filter(i => blocks[i].content.length > 0);
+	let remaining = Math.max(0, budget - linkCost(maxFiles));
+	const pending = blocks
+		.map((_, i) => i)
+		.filter(i => i < withDiffs && blocks[i].content.length > 0);
 
 	// Water-filling: equal share per file, leftovers flow to the bigger ones.
 	while (pending.length > 0 && remaining > 0) {
@@ -934,8 +960,7 @@ function formatDiff(
 		};
 	});
 
-	const dropped = allBlocks.length - maxFiles;
-	const overflow = dropped > 0 ? `... and ${dropped} more file${dropped > 1 ? "s" : ""}` : "";
+	const overflow = diffOverflowNote(allBlocks.length - maxFiles);
 	return { files: entries, overflow };
 }
 
