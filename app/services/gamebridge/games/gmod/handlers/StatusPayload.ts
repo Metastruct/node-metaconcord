@@ -295,8 +295,8 @@ export default class StatusPayload extends Payload {
 						.setStyle(Discord.ButtonStyle.Link)
 						.setLabel("Connect")
 						.setURL(
-							`https://metastruct.net/${
-								server.config.label ? "join/" + server.config.label : ""
+							`${server.bridge.webApp.config.siteUrl.replace(/\/+$/, "")}/join/gmod/${
+								server.config.id
 							}`
 						)
 				)

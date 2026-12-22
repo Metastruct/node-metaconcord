@@ -15,9 +15,6 @@ const log = logger(import.meta);
 
 const BANNED_NAME_COLOR = "#FF0000";
 
-// steam://run/<appid>//+connect%20<lobby>
-const STEAM_LOBBY_RE = /^steam:\/\/run\/\d+\/\/\+connect(?:%20|\+|\s)(\d+)/;
-
 /**
  * Fingerprint of only the state that should trigger a Discord edit - deliberately
  * excludes anything that ticks on its own (e.g. server/map uptime) so a status
@@ -175,9 +172,11 @@ export default class StatusPayload extends Payload {
 			}
 
 			const currentJoinLink = joinLink ?? server.joinLink;
-			const joinLobby = currentJoinLink
-				? STEAM_LOBBY_RE.exec(currentJoinLink)?.[1]
-				: undefined;
+			const siteUrl = server.bridge.webApp.config.siteUrl.replace(/\/+$/, "");
+			const joinUrl =
+				currentJoinLink && siteUrl
+					? `${siteUrl}/join/sbox/${server.config.id}`
+					: undefined;
 
 			container.addSeparatorComponents(sep => sep);
 
@@ -185,16 +184,16 @@ export default class StatusPayload extends Payload {
 				container.addMediaGalleryComponents(gallery =>
 					gallery.addItems(item => item.setURL("attachment://players.png"))
 				);
-				if (joinLobby) container.addSeparatorComponents(sep => sep);
+				if (joinUrl) container.addSeparatorComponents(sep => sep);
 			}
 
-			if (joinLobby) {
+			if (joinUrl) {
 				container.addActionRowComponents(row =>
 					row.setComponents(
 						new Discord.ButtonBuilder()
 							.setStyle(Discord.ButtonStyle.Link)
 							.setLabel("Connect")
-							.setURL(`https://metastruct.net/join/sbox/${joinLobby}`)
+							.setURL(joinUrl)
 					)
 				);
 			}
