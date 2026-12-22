@@ -192,6 +192,7 @@ export default class StatusPayload extends Payload {
 				container.addActionRowComponents(row =>
 					row.setComponents(
 						new Discord.ButtonBuilder()
+							.setStyle(Discord.ButtonStyle.Link)
 							.setLabel("Connect")
 							.setURL(`https://metastruct.net/join/sbox/${joinLobby}`)
 					)
