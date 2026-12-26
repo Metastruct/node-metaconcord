@@ -21,7 +21,10 @@ function usage(...options: string[]) {
 const usageFor = {
 	make: usage("make <migration name>"),
 	latestUpDown: usage("latest", "up", "down"),
+	help: usage("help"),
 } as const;
+
+const UsageString = `Usage: ${usageFor.latestUpDown}\n       ${usageFor.make}`;
 
 try {
 	switch (command) {
@@ -35,8 +38,11 @@ try {
 			validateUsage(0, 0, usageFor.latestUpDown);
 			await migrate(command, LocalDB.db);
 			break;
+		case "help":
+			console.info(UsageString);
+			break;
 		default:
-			throw new Error(`Usage: ${usageFor.latestUpDown}\n       ${usageFor.make}`);
+			throw new Error(UsageString);
 	}
 } catch (error) {
 	console.error(error instanceof Error ? error.message : error);
