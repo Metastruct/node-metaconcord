@@ -1,9 +1,8 @@
-import { FileMigrationProvider, Migrator } from "kysely/migration";
+import { FileMigrationProvider, Migrator, type MigratorProps } from "kysely/migration";
 import { constants, copyFileSync, mkdirSync, promises as promisesFs } from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import type { LocalDatabase } from "#/app/services/sql/LocalDB.ts";
 import { logger } from "#lib/logger";
 
 type Logger = Pick<Console, "info" | "error" | "debug">;
@@ -32,7 +31,7 @@ export const provider = new FileMigrationProvider({
 	migrationFolder,
 });
 
-export async function migrate(direction: MigrationDirection, db: LocalDatabase, log: Logger = defaultLog) {
+export async function migrate(direction: MigrationDirection, db: MigratorProps["db"], log: Logger = defaultLog) {
 	const migrator = new Migrator({
 		db,
 		provider,

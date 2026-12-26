@@ -225,7 +225,7 @@ export class CrosschatLink extends EventEmitter<CrosschatEvents> {
 		}
 
 		// nothing below may be stored on the broker, or it would be replayed on every connect
-		if (parts[0] !== "m" || retain || !peer.online || parts[2] !== String(this.config.serverId)) return;
+		if (retain || parts[0] !== "m" || !peer.online || parts[2] !== String(this.config.serverId)) return;
 		const data = decode(payload);
 		if (!data) return;
 
