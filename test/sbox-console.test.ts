@@ -7,10 +7,10 @@ import { consoleHub, type ConsoleEvent } from "../app/services/gamebridge/consol
 import type GameBridge from "../app/services/gamebridge/GameBridge.ts";
 import ConsolePayload from "../app/services/gamebridge/games/sbox/handlers/ConsolePayload.ts";
 import StatsPayload from "../app/services/gamebridge/games/sbox/handlers/StatsPayload.ts";
-import StatsHistory from "../app/services/gamebridge/StatsHistory.ts";
 import requestSchema from "../app/services/gamebridge/games/sbox/handlers/structures/ConsoleRequest.json" with { type: "json" };
 import responseSchema from "../app/services/gamebridge/games/sbox/handlers/structures/ConsoleResponse.json" with { type: "json" };
 import type SboxConnection from "../app/services/gamebridge/games/sbox/SboxConnection.ts";
+import StatsHistory from "../app/services/gamebridge/StatsHistory.ts";
 
 test("sbox Rocket stats retain multicore CPU, byte rates, capacity and server fps", async () => {
 	const history = new StatsHistory();
@@ -25,8 +25,8 @@ test("sbox Rocket stats retain multicore CPU, byte rates, capacity and server fp
 		},
 	} as unknown as SboxConnection;
 	const data = {
-		cpu: 111.8, memUsed: 1400000000, memMax: 34000000000, netRx: 46080,
-		netTx: 236544, fps: 39, players: 16, maxPlayers: 123,
+		cpu: 111.8, memUsed: 1_400_000_000, memMax: 34_000_000_000, netRx: 46_080,
+		netTx: 236_544, fps: 39, players: 16, maxPlayers: 123,
 	};
 	await StatsPayload.handle({ name: "StatsPayload", data }, server);
 	assert.equal(server.maxPlayers, 123);

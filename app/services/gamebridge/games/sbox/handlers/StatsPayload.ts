@@ -1,4 +1,5 @@
 import { Ajv } from "ajv";
+
 import type SboxConnection from "../SboxConnection.ts";
 import Payload from "./Payload.ts";
 import type { StatsRequest } from "./structures/index.ts";
