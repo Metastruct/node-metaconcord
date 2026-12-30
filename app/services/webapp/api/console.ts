@@ -4,12 +4,14 @@ import { type ConsoleGame, consoleHub, type ConsoleListener } from "#/app/servic
 import type GameBridge from "#/app/services/gamebridge/GameBridge.ts";
 import type { GmodConnectionConfig } from "#/app/services/gamebridge/games/gmod/GmodConnection.ts";
 import type { MinecraftConnectionConfig } from "#/app/services/gamebridge/games/minecraft/MinecraftConnection.ts";
+import type { SboxConnectionConfig } from "#/app/services/gamebridge/games/sbox/SboxConnection.ts";
 import type { WebApp } from "#/app/services/webapp/index.ts";
 import { logger } from "#lib/logger";
 import { getSession, getSessionFromCookieHeader, isStaff, type Session } from "./auth/session.ts";
 
 import gmodServers from "#config/gmod.servers.json" with { type: "json" };
 import minecraftServers from "#config/minecraft.servers.json" with { type: "json" };
+import sboxServers from "#config/sbox.servers.json" with { type: "json" };
 
 const log = logger(import.meta);
 
@@ -232,15 +234,21 @@ const hostedServers = (): HostedServer[] => [
 		label: s.label,
 		gserv: false,
 	})),
+	...(sboxServers as SboxConnectionConfig[]).map(s => ({
+		key: `sbox:${s.id}`,
+		game: "sbox" as const,
+		id: s.id,
+		name: s.name,
+		label: s.label,
+		gserv: false,
+	})),
 ];
 
 export default function consoleAPI(webApp: WebApp): void {
 	const bridge = () => webApp.tryOrFailService("GameBridge");
 
 	const liveConnection = (server: HostedServer) =>
-		server.game === "gmod"
-			? bridge().servers.gmod.get(server.id)
-			: bridge().servers.minecraft.get(server.id);
+		bridge().servers[server.game].get(server.id);
 
 	const isConnected = (server: HostedServer) => !!liveConnection(server)?.wsConnection?.connected;
 
@@ -285,6 +293,18 @@ export default function consoleAPI(webApp: WebApp): void {
 				players: current?.players ?? conn?.status?.players?.length ?? 0,
 				max: conn?.maxPlayers,
 				tick: connected ? { label: "fps", value: current?.tick } : undefined,
+				stats,
+			});
+			return;
+		}
+
+		if (server.game === "sbox") {
+			const conn = bridge().servers.sbox.get(server.id);
+			res.json({
+				connected,
+				game: server.game,
+				map: conn?.mapName,
+				players: current?.players ?? conn?.status?.players?.length ?? 0,
 				stats,
 			});
 			return;

@@ -5,7 +5,7 @@ import type { WsGameConnection } from "./Payload.ts";
 const log = logger(import.meta);
 
 /** Games whose console rides their own game websocket rather than the host. */
-export type ConsoleGame = "gmod" | "minecraft";
+export type ConsoleGame = "gmod" | "minecraft" | "sbox";
 
 export type ConsoleSegment = { text: string; color?: string };
 export type ConsoleLine = {
@@ -58,7 +58,7 @@ const live = (bridge: GameBridge, game: ConsoleGame, id: number): WsGameConnecti
 	return server?.wsConnection?.connected ? server : undefined;
 };
 
-/** Both games name their handler ConsolePayload; only the module path differs. */
+/** Every game names its handler ConsolePayload; only the module path differs. */
 async function sendAction(
 	game: ConsoleGame,
 	server: WsGameConnection,
@@ -69,7 +69,9 @@ async function sendAction(
 	const { default: ConsolePayload } =
 		game === "gmod"
 			? await import("./games/gmod/handlers/ConsolePayload.ts")
-			: await import("./games/minecraft/handlers/ConsolePayload.ts");
+			: (game === "minecraft"
+				? await import("./games/minecraft/handlers/ConsolePayload.ts")
+				: await import("./games/sbox/handlers/ConsolePayload.ts"));
 	await ConsolePayload.send(
 		command === undefined ? { action } : { action, command, runner },
 		server
