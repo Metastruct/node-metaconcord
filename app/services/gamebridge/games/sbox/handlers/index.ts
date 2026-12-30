@@ -2,6 +2,7 @@ import type SboxConnection from "../SboxConnection.ts";
 import ChatPayload from "./ChatPayload.ts";
 import ConsolePayload from "./ConsolePayload.ts";
 import type Payload from "./Payload.ts";
+import StatsPayload from "./StatsPayload.ts";
 import StatusPayload from "./StatusPayload.ts";
 
 // The wire-protocol name (e.g. "ChatPayload") the s&box bridge sends is the
@@ -9,6 +10,7 @@ import StatusPayload from "./StatusPayload.ts";
 const handlers: Array<typeof Payload> = [
 	ChatPayload,
 	ConsolePayload,
+	StatsPayload,
 	StatusPayload,
 ];
 
@@ -22,4 +24,5 @@ export function attachHandlers(connection: SboxConnection): void {
 export { default as ChatPayload } from "./ChatPayload.ts";
 export { default as ConsolePayload } from "./ConsolePayload.ts";
 export { default as Payload } from "./Payload.ts";
+export { default as StatsPayload } from "./StatsPayload.ts";
 export { default as StatusPayload } from "./StatusPayload.ts";

@@ -1,0 +1,65 @@
+{
+	"$ref": "#/definitions/StatsRequest",
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"definitions": {
+		"StatsRequest": {
+			"additionalProperties": false,
+			"properties": {
+				"data": {
+					"additionalProperties": false,
+					"properties": {
+						"cpu": {
+							"description": "Process CPU as a percentage of one core.",
+							"type": "number"
+						},
+						"fps": {
+							"type": "number"
+						},
+						"maxPlayers": {
+							"type": "number"
+						},
+						"memMax": {
+							"description": "Physical memory in bytes.",
+							"type": "number"
+						},
+						"memUsed": {
+							"description": "Approximate working set in bytes.",
+							"type": "number"
+						},
+						"netRx": {
+							"description": "Incoming game connection bytes per second.",
+							"type": "number"
+						},
+						"netTx": {
+							"description": "Outgoing game connection bytes per second.",
+							"type": "number"
+						},
+						"players": {
+							"type": "number"
+						}
+					},
+					"required": [
+						"cpu",
+						"memUsed",
+						"memMax",
+						"netRx",
+						"netTx",
+						"fps",
+						"players",
+						"maxPlayers"
+					],
+					"type": "object"
+				},
+				"name": {
+					"const": "StatsPayload",
+					"type": "string"
+				}
+			},
+			"required": [
+				"data",
+				"name"
+			],
+			"type": "object"
+		}
+	}
+}

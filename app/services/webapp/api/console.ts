@@ -284,8 +284,8 @@ export default function consoleAPI(webApp: WebApp): void {
 		const current = history.latest();
 		const stats = { current, history: history.toArray() };
 
-		if (server.game === "gmod") {
-			const conn = bridge().servers.gmod.get(server.id);
+		if (server.game === "gmod" || server.game === "sbox") {
+			const conn = bridge().servers[server.game].get(server.id);
 			res.json({
 				connected,
 				game: server.game,
@@ -293,18 +293,6 @@ export default function consoleAPI(webApp: WebApp): void {
 				players: current?.players ?? conn?.status?.players?.length ?? 0,
 				max: conn?.maxPlayers,
 				tick: connected ? { label: "fps", value: current?.tick } : undefined,
-				stats,
-			});
-			return;
-		}
-
-		if (server.game === "sbox") {
-			const conn = bridge().servers.sbox.get(server.id);
-			res.json({
-				connected,
-				game: server.game,
-				map: conn?.mapName,
-				players: current?.players ?? conn?.status?.players?.length ?? 0,
 				stats,
 			});
 			return;
