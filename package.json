@@ -58,6 +58,7 @@
 		"test:markov": "node --experimental-test-module-mocks --test test/markov.test.ts",
 		"test:oidc": "node --test test/oidc.test.ts",
 		"test:polyfills": "node --test test/iterator-zip.test.ts",
+		"test:sbox-console": "node --test test/sbox-console.test.ts",
 		"test:superreplacer": "node --test test/super-replacer.test.ts"
 	},
 	"files": [

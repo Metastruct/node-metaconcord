@@ -1,5 +1,6 @@
 import type SboxConnection from "../SboxConnection.ts";
 import ChatPayload from "./ChatPayload.ts";
+import ConsolePayload from "./ConsolePayload.ts";
 import type Payload from "./Payload.ts";
 import StatusPayload from "./StatusPayload.ts";
 
@@ -7,6 +8,7 @@ import StatusPayload from "./StatusPayload.ts";
 // handler class's own declared name, so no separate name mapping is needed.
 const handlers: Array<typeof Payload> = [
 	ChatPayload,
+	ConsolePayload,
 	StatusPayload,
 ];
 
@@ -18,5 +20,6 @@ export function attachHandlers(connection: SboxConnection): void {
 }
 
 export { default as ChatPayload } from "./ChatPayload.ts";
+export { default as ConsolePayload } from "./ConsolePayload.ts";
 export { default as Payload } from "./Payload.ts";
 export { default as StatusPayload } from "./StatusPayload.ts";
