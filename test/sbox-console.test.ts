@@ -6,9 +6,36 @@ import { test } from "node:test";
 import { consoleHub, type ConsoleEvent } from "../app/services/gamebridge/consoleHub.ts";
 import type GameBridge from "../app/services/gamebridge/GameBridge.ts";
 import ConsolePayload from "../app/services/gamebridge/games/sbox/handlers/ConsolePayload.ts";
+import StatsPayload from "../app/services/gamebridge/games/sbox/handlers/StatsPayload.ts";
 import requestSchema from "../app/services/gamebridge/games/sbox/handlers/structures/ConsoleRequest.json" with { type: "json" };
 import responseSchema from "../app/services/gamebridge/games/sbox/handlers/structures/ConsoleResponse.json" with { type: "json" };
 import type SboxConnection from "../app/services/gamebridge/games/sbox/SboxConnection.ts";
+import StatsHistory from "../app/services/gamebridge/StatsHistory.ts";
+
+test("sbox Rocket stats retain multicore CPU, byte rates, capacity and server fps", async () => {
+	const history = new StatsHistory();
+	const server = {
+		config: { id: 901 },
+		bridge: {
+			statsFor(game: string, id: number) {
+				assert.equal(game, "sbox");
+				assert.equal(id, 901);
+				return history;
+			},
+		},
+	} as unknown as SboxConnection;
+	const data = {
+		cpu: 111.8, memUsed: 1_400_000_000, memMax: 34_000_000_000, netRx: 46_080,
+		netTx: 236_544, fps: 39, players: 16, maxPlayers: 123,
+	};
+	await StatsPayload.handle({ name: "StatsPayload", data }, server);
+	assert.equal(server.maxPlayers, 123);
+	const { fps, maxPlayers: _max, ...expected } = data;
+	assert.deepEqual(history.latest(), { ...expected, tick: fps, t: history.latest()?.t });
+	await StatsPayload.handle({ name: "StatsPayload", data: { ...data, cpu: -1 } }, server);
+	await StatsPayload.handle({ name: "StatsPayload", data: { ...data, fps: NaN } }, server);
+	assert.equal(history.toArray().length, 1);
+});
 
 class FakeWs extends EventEmitter {
 	connected = true;
