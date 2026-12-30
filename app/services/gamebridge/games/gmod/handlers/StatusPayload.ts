@@ -304,7 +304,7 @@ export default class StatusPayload extends Payload {
 
 			// footer
 			container.addSeparatorComponents(sep => sep);
-			container.addTextDisplayComponents(text => text.setContent(`-# ${gamemodeName}`));
+			container.addTextDisplayComponents(text => text.setContent(`-# ${gamemodeName} @ Garry's Mod`));
 
 			// icons and banners
 			if (backgroundImage && server.discordBanner !== backgroundImage) {
