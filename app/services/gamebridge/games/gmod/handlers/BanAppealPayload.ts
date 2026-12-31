@@ -3,7 +3,9 @@ import SteamID from "steamid";
 
 import type GmodConnection from "#/app/services/gamebridge/games/gmod/GmodConnection.ts";
 import type { PlayerSummary } from "#/app/services/Steam.ts";
+import { logger } from "#lib/logger";
 import { f } from "#utils";
+import { openNotificationThread } from "./notificationThread.ts";
 import Payload from "./Payload.ts";
 import requestSchema from "./structures/BanAppealRequest.json" with { type: "json" };
 import type { BanAppealRequest } from "./structures/index.ts";
@@ -22,7 +24,8 @@ export default class BanAppealPayload extends Payload {
 		const guild = discord.guilds.cache.get(discord.config.bot.primaryGuildId);
 		if (!guild) return;
 
-		const notificationsChannel = guild.channels.cache.get(
+		const notificationsChannel = await openNotificationThread(
+			discord,
 			discord.config.threads["bans/unbans"]
 		);
 		if (!notificationsChannel) return;
@@ -69,6 +72,10 @@ export default class BanAppealPayload extends Payload {
 				`[${bannedSteamId64}](https://steamcommunity.com/profiles/${bannedSteamId64}) (${banned.steamId})`
 			)
 		);
-		await (notificationsChannel as Discord.TextChannel).send({ embeds: [embed] });
+		try {
+			await notificationsChannel.send({ embeds: [embed] });
+		} catch (error) {
+			logger(import.meta).error(error, "failed sending ban appeal notification to thread");
+		}
 	}
 }

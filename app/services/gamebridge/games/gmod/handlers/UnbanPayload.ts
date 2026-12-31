@@ -3,8 +3,10 @@ import SteamID from "steamid";
 
 import type GmodConnection from "#/app/services/gamebridge/games/gmod/GmodConnection.ts";
 import type { PlayerSummary } from "#/app/services/Steam.ts";
+import { logger } from "#lib/logger";
 import { f } from "#utils";
 import { actorLabel, parseBanActor } from "../banActor.ts";
+import { openNotificationThread } from "./notificationThread.ts";
 import Payload from "./Payload.ts";
 import type { UnbanRequest } from "./structures/index.ts";
 import requestSchema from "./structures/UnbanRequest.json" with { type: "json" };
@@ -23,10 +25,10 @@ export default class UnbanPayload extends Payload {
 		const guild = discord.guilds.cache.get(discord.config.bot.primaryGuildId);
 		if (!guild) return;
 
-		const notificationsChannel = guild.channels.cache.get(
+		const notificationsChannel = await openNotificationThread(
+			discord,
 			discord.config.threads["bans/unbans"]
 		);
-		if (!notificationsChannel) return;
 
 		const steam = bridge.tryOrFailService("Steam");
 		let steamId64 = "";
@@ -76,11 +78,19 @@ export default class UnbanPayload extends Payload {
 		);
 		embed.setThumbnail(bannedAvatar ?? null);
 		embed.setColor("Green");
-		await (notificationsChannel as Discord.TextChannel).send({ embeds: [embed] });
-		await (guild.channels.cache.get(discord.config.channels.relay) as Discord.TextChannel).send(
-			{
-				embeds: [embed],
-			}
-		);
+
+		try {
+			if (notificationsChannel) await notificationsChannel.send({ embeds: [embed] });
+		} catch (error) {
+			logger(import.meta).error(error, "failed sending unban notification to thread");
+		}
+		const relayChannel = (guild.channels.cache.get(discord.config.channels.relay) ??
+			(await discord.channels.fetch(discord.config.channels.relay).catch(() => undefined))) as
+			Discord.TextChannel | undefined;
+		try {
+			if (relayChannel) await relayChannel.send({ embeds: [embed] });
+		} catch (error) {
+			logger(import.meta).error(error, "failed sending unban notification to relay");
+		}
 	}
 }

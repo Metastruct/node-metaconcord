@@ -5,6 +5,7 @@ import type GmodConnection from "#/app/services/gamebridge/games/gmod/GmodConnec
 import type { RemoteDB } from "#/app/services/sql/RemoteDB.ts";
 import { logger } from "#lib/logger";
 import { f } from "#utils";
+import { openNotificationThread } from "./notificationThread.ts";
 import Payload from "./Payload.ts";
 import type { VoteKickRequest } from "./structures/index.ts";
 import requestSchema from "./structures/VoteKickRequest.json" with { type: "json" };
@@ -63,10 +64,13 @@ export default class VoteKickPayload extends Payload {
 		const guild = discord.guilds.cache.get(discord.config.bot.primaryGuildId);
 		if (!guild) return;
 
-		const notificationsChannel = guild.channels.cache.get(discord.config.threads.votekicks);
-		if (!notificationsChannel) return;
+		const notificationsChannel = await openNotificationThread(
+			discord,
+			discord.config.threads.votekicks
+		);
 
-		const relayChannel = guild.channels.cache.get(discord.config.channels.relay);
+		const relayChannel = guild.channels.cache.get(discord.config.channels.relay) ??
+			(await discord.channels.fetch(discord.config.channels.relay).catch(() => undefined));
 
 		if (result) {
 			const success = result.success;
@@ -78,9 +82,11 @@ export default class VoteKickPayload extends Payload {
 						.then(msg => msg?.react("✅"))
 						.catch(error => log.error(error));
 				}
-				await this.getLastReport(payload.data, notificationsChannel as Discord.TextChannel)
-					.then(msg => msg?.react("✅"))
-					.catch(error => log.error(error));
+				if (notificationsChannel) {
+					await this.getLastReport(payload.data, notificationsChannel)
+						.then(msg => msg?.react("✅"))
+						.catch(error => log.error(error));
+				}
 				return;
 			}
 
@@ -92,12 +98,11 @@ export default class VoteKickPayload extends Payload {
 					msg?.react(reasonToReaction(reason))
 				);
 			}
-			await this.getLastReport(
-				payload.data,
-				notificationsChannel as Discord.TextChannel
-			).then(msg =>
-				msg?.react(reasonToReaction(reason))
-			);
+			if (notificationsChannel) {
+				await this.getLastReport(payload.data, notificationsChannel).then(msg =>
+					msg?.react(reasonToReaction(reason))
+				);
+			}
 			return;
 		}
 
@@ -136,13 +141,15 @@ export default class VoteKickPayload extends Payload {
 			}
 		}
 
-		await (notificationsChannel as Discord.TextChannel).send({
-			embeds: [embed],
-		});
-		if (relayChannel) {
-			await (relayChannel as Discord.TextChannel).send({
-				embeds: [embed],
-			});
+		try {
+			if (notificationsChannel) await notificationsChannel.send({ embeds: [embed] });
+		} catch (error) {
+			log.error(error, "failed sending votekick notification to thread");
+		}
+		try {
+			if (relayChannel) await (relayChannel as Discord.TextChannel).send({ embeds: [embed] });
+		} catch (error) {
+			log.error(error, "failed sending votekick notification to relay");
 		}
 	}
 
@@ -153,9 +160,9 @@ export default class VoteKickPayload extends Payload {
 			reason: string;
 			success?: boolean;
 		},
-		channel: Discord.TextChannel
+		channel: Discord.ThreadChannel | Discord.TextChannel
 	): Promise<Discord.Message | undefined> {
-		return channel.messages.cache
+		return (channel as unknown as Discord.TextChannel).messages.cache
 			.filter(
 				msg =>
 					msg.author.id === msg.client.user?.id &&
